@@ -46,7 +46,7 @@ class BibleRepository {
   Future<List<String>> chapter(
       AppLanguage lang, String bookId, int chapter) async {
     final t = await text(lang);
-    return t.chapter(bookId, chapter) ?? const [];
+    return t.chapterVerses(bookId, chapter) ?? const [];
   }
 
   Future<String?> verse(

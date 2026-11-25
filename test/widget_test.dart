@@ -59,8 +59,8 @@ void main() {
     expect(en.verse('JHN', 3, 16), contains('only begotten Son'));
     expect(hi.verse('JHN', 3, 16), isNotEmpty);
     expect(pa.verse('JHN', 3, 16), isNotEmpty);
-    expect(en.chapter('GEN', 1)!.length, 31);
-    expect(en.chapter('PSA', 119)!.length, 176);
+    expect(en.chapterVerses('GEN', 1)!.length, 31);
+    expect(en.chapterVerses('PSA', 119)!.length, 176);
   });
 
   test('Content: verse notes, chapter notes, book notes, topics, daily verse',

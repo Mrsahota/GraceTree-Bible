@@ -39,11 +39,14 @@ class GraceTreePainter extends CustomPainter {
 
     if (wallpaper.hills) {
       final hp = Paint()..color = wallpaper.trunk.withValues(alpha: 0.22);
-      final path = Path()..moveTo(0, size.height * 0.84);
-      path.quadraticCurveTo(
-          size.width * 0.25, size.height * 0.70, size.width * 0.5, size.height * 0.84);
-      path.quadraticCurveTo(
-          size.width * 0.75, size.height * 0.96, size.width, size.height * 0.82);
+      final h0 = size.height * 0.84;
+      final path = Path()..moveTo(0, h0);
+      _quadraticTo(path, Offset(0, h0),
+          Offset(size.width * 0.25, size.height * 0.70),
+          Offset(size.width * 0.5, h0));
+      _quadraticTo(path, Offset(size.width * 0.5, h0),
+          Offset(size.width * 0.75, size.height * 0.96),
+          Offset(size.width, size.height * 0.82));
       path.lineTo(size.width, size.height);
       path.lineTo(0, size.height);
       path.close();
@@ -61,12 +64,16 @@ class GraceTreePainter extends CustomPainter {
 
     // trunk
     final trunkPath = Path();
-    trunkPath.moveTo(cx - h * 0.045, groundY);
-    trunkPath.quadraticCurveTo(
-        cx - h * 0.02, groundY - h * 0.5, cx - h * 0.012, groundY - h * 0.72);
-    trunkPath.lineTo(cx + h * 0.012, groundY - h * 0.72);
-    trunkPath.quadraticCurveTo(
-        cx + h * 0.02, groundY - h * 0.5, cx + h * 0.045, groundY);
+    final baseL = Offset(cx - h * 0.045, groundY);
+    final topL = Offset(cx - h * 0.012, groundY - h * 0.72);
+    final topR = Offset(cx + h * 0.012, groundY - h * 0.72);
+    final baseR = Offset(cx + h * 0.045, groundY);
+    trunkPath.moveTo(baseL.dx, baseL.dy);
+    _quadraticTo(trunkPath, baseL,
+        Offset(cx - h * 0.02, groundY - h * 0.5), topL);
+    trunkPath.lineTo(topR.dx, topR.dy);
+    _quadraticTo(
+        trunkPath, topR, Offset(cx + h * 0.02, groundY - h * 0.5), baseR);
     trunkPath.close();
     canvas.drawPath(trunkPath, Paint()..color = wallpaper.trunk);
 

@@ -45,14 +45,14 @@ class BibleText {
     required this.books,
   });
 
-  List<String>? chapter(String bookId, int chapter) {
+  List<String>? chapterVerses(String bookId, int chapter) {
     final b = books[bookId];
     if (b == null || chapter < 1 || chapter > b.length) return null;
     return b[chapter - 1];
   }
 
   String? verse(String bookId, int chapter, int verse) {
-    final c = chapter(bookId, chapter);
+    final c = chapterVerses(bookId, chapter);
     if (c == null || verse < 1 || verse > c.length) return null;
     return c[verse - 1];
   }
