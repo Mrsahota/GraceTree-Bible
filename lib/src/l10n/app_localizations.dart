@@ -74,5 +74,5 @@ class LocalizationScope extends InheritedWidget {
   @override
   bool updateShouldNotify(LocalizationScope oldWidget) =>
       loc.language != oldWidget.loc.language ||
-      loc.trilingual != oldWidget.trilingual;
+      loc.trilingual != oldWidget.loc.trilingual;
 }
