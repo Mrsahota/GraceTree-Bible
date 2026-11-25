@@ -25,14 +25,16 @@ os.makedirs(OUT, exist_ok=True)
 #   Punjabi (Gurmukhi, as used in the Punjabi IRV): baibal
 HI_BIBLE = "".join(chr(c) for c in [0x092C, 0x093E, 0x0907, 0x092C, 0x093F, 0x0932])
 PA_BIBLE = "".join(chr(c) for c in [0x0A2C, 0x0A3E, 0x0A08, 0x0A2C, 0x0A32])
+TREE_HI = "".join(chr(c) for c in [0x91F, 0x94D, 0x930, 0x940])   # ट्री
+TREE_PA = "".join(chr(c) for c in [0x0A1F, 0x0A30, 0x0A40])       # ਟਰੀ
 
 
 def tri(entry):
     """{'en','hi'(roman),'pa'(roman)} -> {'en','hi'(Devanagari),'pa'(Gurmukhi)}"""
     return {
         "en": entry["en"],
-        "hi": to_deva(entry["hi"]).replace("{BIBAL}", HI_BIBLE),
-        "pa": to_gur(entry["pa"]).replace("{BIBAL}", PA_BIBLE),
+        "hi": to_deva(entry["hi"]).replace("{BIBAL}", HI_BIBLE).replace("{TREE}", TREE_HI),
+        "pa": to_gur(entry["pa"]).replace("{BIBAL}", PA_BIBLE).replace("{TREE}", TREE_PA),
     }
 
 

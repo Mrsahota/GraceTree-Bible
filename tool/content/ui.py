@@ -3,9 +3,9 @@
 # Pure ASCII only in this file.
 
 UI = {
-    "appName": {"en": "Grace Tree Bible", "hi": "gres tii {BIBAL}", "pa": "gres tii {BIBAL}"},
+    "appName": {"en": "Grace Tree Bible", "hi": "gres {TREE} {BIBAL}", "pa": "gares {TREE} {BIBAL}"},
     "tagline": {"en": "One Bible in English, Hindi and Punjabi - fully offline",
-                "hi": "angreji, hindi aur panjabi me ek {BIBAL} - poori tarah bina internet de",
+                "hi": "angreji, hindi aur panjabi me ek {BIBAL} - poori tarah bina internet ke",
                 "pa": "angreji, hindi ate panjabi vich ik {BIBAL} - poori tarah bina internet de"},
     "home": {"en": "Home", "hi": "ghar", "pa": "ghar"},
     "readBible": {"en": "Read Bible", "hi": "{BIBAL} padho", "pa": "{BIBAL} paddho"},
@@ -83,7 +83,7 @@ UI = {
     "voiceNotAvailable": {"en": "No installed voice for this language on this device - using fallback voice",
                            "hi": "is device par is bhasha ki aavaaz install nahin hai - fallback aavaaz istemal ho rahi hai",
                            "pa": "is device te is bhasha di aavaaz install nahin hai - fallback aavaaz varti ja rahi hai"},
-    "offlineNote": {"en": "This app works fully offline - no internet needed", "hi": "ye app poori tarah bina internet de kaam karta hai - internet ki zaroorat nahin", "pa": "eh app poori tarah bina internet de kaam karda hai - internet di lod nahin"},
+    "offlineNote": {"en": "This app works fully offline - no internet needed", "hi": "ye app bina internet ke poori tarah kaam karta hai - internet ki zaroorat nahin", "pa": "eh app poori tarah bina internet de kaam karda hai - internet di lod nahin"},
     "credits": {"en": "Credits", "hi": "shrrey", "pa": "shrrey"},
     "license": {"en": "License", "hi": "laaiense", "pa": "laaiense"},
     "publicDomain": {"en": "Public domain", "hi": "sarvajanik", "pa": "sarvajanik"},
