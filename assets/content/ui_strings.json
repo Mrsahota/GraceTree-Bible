@@ -274,6 +274,21 @@
   "hi": "तेेनो भाशायेन एक साथ दिखो",
   "pa": "ਤਿਨੋ ਭਾਸ਼ਾਵਾਨ ਇਕ ਸਾਥ ਦਿਖੋ"
  },
+ "allLanguages": {
+  "en": "All 3 languages (English + Hindi + Punjabi)",
+  "hi": "तेेनोन भाशायेन (Eङ्लिश + हिन्दि + पन्जबि)",
+  "pa": "ਤਿਨੋ ਭਾਸ਼ਾਵਾਨ (Eਙਲਿਸ਼ + ਹਿਨਦਿ + ਪਨਜਬਿ)"
+ },
+ "goToVerse": {
+  "en": "Go to verse",
+  "hi": "आयत पर जो",
+  "pa": "ਆਯਤ ਉਟੇ ਜੋ"
+ },
+ "invalidVerse": {
+  "en": "That chapter/verse does not exist",
+  "hi": "ऐस अध्याय/आयत नहिन है",
+  "pa": "ਐਸ ਅਧਿੈ/ਆਯਤ ਨਹਿਨ ਹੈ"
+ },
  "bibleVersion": {
   "en": "Bible version",
   "hi": "बाइबिल क सन्स्करन",

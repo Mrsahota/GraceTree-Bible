@@ -24,19 +24,33 @@ class SettingsScreen extends StatelessWidget {
           _section(context, loc.t('selectLanguage')),
           Card(
             child: Column(
-              children: AppLanguage.values.map((l) {
-                return RadioListTile<AppLanguage>(
-                  value: l,
-                  groupValue: settings.language,
-                  title: Text('${l.nativeName} (${l.englishName})'),
+              children: [
+                ...AppLanguage.values.map((l) {
+                  return RadioListTile<String>(
+                    value: l.code,
+                    groupValue:
+                        settings.trilingual ? 'all' : settings.language.code,
+                    title: Text('${l.nativeName} (${l.englishName})'),
+                    onChanged: (v) {
+                      if (v == null) return;
+                      settings.setTrilingual(false);
+                      final lang = AppLanguage.values.byName(v);
+                      settings.setLanguage(lang);
+                      AudioBibleService.instance.setLanguage(lang);
+                    },
+                  );
+                }),
+                RadioListTile<String>(
+                  value: 'all',
+                  groupValue:
+                      settings.trilingual ? 'all' : settings.language.code,
+                  title: Text(loc.t('allLanguages')),
                   onChanged: (v) {
-                    if (v != null) {
-                      settings.setLanguage(v);
-                      AudioBibleService.instance.setLanguage(v);
-                    }
+                    if (v == null) return;
+                    settings.setTrilingual(true);
                   },
-                );
-              }).toList(),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 14),

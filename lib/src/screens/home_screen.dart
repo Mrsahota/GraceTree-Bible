@@ -30,6 +30,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Future<String?>? _dailyText;
+  Future<Map<AppLanguage, String>>? _dailyAll;
   Future<String?>? _continueText;
   AppLanguage? _loadedFor;
 
@@ -41,6 +42,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final repo = BibleRepository.instance;
     final daily = ContentRepository.instance.dailyFor(DateTime.now());
     _dailyText = repo.verse(lang, daily.book, daily.chapter, daily.verse);
+    _dailyAll = () async {
+      final m = <AppLanguage, String>{};
+      for (final l in AppLanguage.values) {
+        m[l] = await repo.verse(l, daily.book, daily.chapter, daily.verse) ?? '';
+      }
+      return m;
+    }();
     final last = repo.book(settings.lastBook);
     _continueText = repo
         .chapter(lang, settings.lastBook, settings.lastChapter)
@@ -91,7 +99,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              loc.t('appName'),
+                              settings.trilingual
+                                  ? AppLanguage.values
+                                      .map((l) => AppStrings.get(l, 'appName'))
+                                      .join(' · ')
+                                  : loc.t('appName'),
                               style: Theme.of(context)
                                   .textTheme
                                   .titleLarge
@@ -107,22 +119,34 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                      PopupMenuButton<AppLanguage>(
+                      PopupMenuButton<String>(
                         tooltip: loc.t('selectLanguage'),
-                        onSelected: (l) {
-                          settings.setLanguage(l);
-                          AudioBibleService.instance.setLanguage(l);
+                        onSelected: (v) {
+                          if (v == 'all') {
+                            settings.setTrilingual(true);
+                          } else {
+                            settings.setTrilingual(false);
+                            final l = AppLanguage.values.byName(v);
+                            settings.setLanguage(l);
+                            AudioBibleService.instance.setLanguage(l);
+                          }
                         },
-                        itemBuilder: (context) => AppLanguage.values
-                            .map((l) => PopupMenuItem(
-                                  value: l,
-                                  child: Text(
-                                      '${l.nativeName} (${l.englishName})'),
-                                ))
-                            .toList(),
+                        itemBuilder: (context) => [
+                          ...AppLanguage.values.map((l) => PopupMenuItem(
+                                value: l.code,
+                                child: Text(
+                                    '${l.nativeName} (${l.englishName})'),
+                              )),
+                          PopupMenuItem(
+                            value: 'all',
+                            child: Text(loc.t('allLanguages')),
+                          ),
+                        ],
                         child: Chip(
                           avatar: const Icon(Icons.language, size: 18),
-                          label: Text(lang.nativeName),
+                          label: Text(settings.trilingual
+                              ? loc.t('allLanguages')
+                              : lang.nativeName),
                         ),
                       ),
                     ],
@@ -174,6 +198,40 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ?.copyWith(height: 1.4),
                             ),
                           ),
+                          if (settings.trilingual)
+                            FutureBuilder<Map<AppLanguage, String>>(
+                              future: _dailyAll,
+                              builder: (context, snap) {
+                                if (!snap.hasData) {
+                                  return const SizedBox.shrink();
+                                }
+                                final m = snap.data!;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: AppLanguage.values
+                                      .where((l) => l != lang)
+                                      .map((l) => Padding(
+                                            padding:
+                                                const EdgeInsets.only(top: 4),
+                                            child: Text(
+                                              '${l.nativeName}: ${m[l] ?? ''}',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    height: 1.35,
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurface
+                                                        .withValues(
+                                                            alpha: 0.75),
+                                                  ),
+                                            ),
+                                          ))
+                                      .toList(),
+                                );
+                              },
+                            ),
                           const SizedBox(height: 4),
                           Text(
                             repo.displayRef(lang, daily),

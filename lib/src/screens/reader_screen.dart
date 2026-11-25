@@ -36,11 +36,15 @@ class ReaderScreen extends StatefulWidget {
   final String bookId;
   final int chapter;
 
+  /// When set, scroll to this 1-based verse after the chapter loads.
+  final int? initialVerse;
+
   const ReaderScreen({
     super.key,
     required this.settings,
     required this.bookId,
     required this.chapter,
+    this.initialVerse,
   });
 
   @override
@@ -51,6 +55,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Future<Map<AppLanguage, List<String>>>? _allFuture;
   AppLanguage? _loadedFor;
   int _playingVerse = -1;
+  final Map<int, GlobalKey> _verseKeys = {};
 
   AppSettings get settings => widget.settings;
 
@@ -135,6 +140,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 : null,
           ),
           IconButton(
+            tooltip: loc.t('goToVerse'),
+            icon: const Icon(Icons.my_location),
+            onPressed: () => _goToVerseDialog(context, loc, lang, book),
+          ),
+          IconButton(
             tooltip: loc.t('selectChapter'),
             icon: const Icon(Icons.grid_view),
             onPressed: () => Navigator.push(
@@ -163,6 +173,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
           }
           final all = snap.data!;
           final verses = all[lang] ?? const <String>[];
+          if (widget.initialVerse != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              final k = _verseKeys[widget.initialVerse! - 1];
+              final ctx = k?.currentContext;
+              if (ctx != null) {
+                Scrollable.ensureVisible(ctx,
+                    duration: const Duration(milliseconds: 500),
+                    alignment: 0.15);
+              }
+            });
+          }
           return ListView.builder(
             padding: const EdgeInsets.only(bottom: 80),
             itemCount: verses.length + 2,
@@ -174,7 +195,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 return _footer(context, loc, lang, book, conclusion);
               }
               final vIndex = i - 1;
-              return _verseTile(context, loc, lang, vIndex, verses[vIndex], all);
+              final vKey = (widget.initialVerse != null &&
+                      vIndex == widget.initialVerse! - 1)
+                  ? (_verseKeys[vIndex] ??= GlobalKey())
+                  : null;
+              return _verseTile(context, loc, lang, vIndex, verses[vIndex], all,
+                  key: vKey);
             },
           );
         },
@@ -203,7 +229,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Image.asset(photo, fit: BoxFit.cover, height: 150,
-                      width: double.infinity),
+                      width: double.infinity,
+                      errorBuilder: (c, e, s) => Container(
+                            height: 150,
+                            width: double.infinity,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            alignment: Alignment.center,
+                            child: Icon(Icons.image_not_supported,
+                                size: 42,
+                                color: Theme.of(context).colorScheme.primary),
+                          )),
                 ),
                 const SizedBox(height: 4),
                 Text(loc.t('chapterPhoto'),
@@ -270,7 +307,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Widget _verseTile(BuildContext context, AppLocalizations loc,
       AppLanguage lang, int vIndex, String text,
-      Map<AppLanguage, List<String>> all) {
+      Map<AppLanguage, List<String>> all,
+      {Key? key}) {
     final ref = VerseRef(widget.bookId, widget.chapter, vIndex + 1);
     final key = ref.key;
     final style = settings.verseStyles[key];
@@ -283,6 +321,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final isPlaying = _playingVerse == vIndex;
 
     return GestureDetector(
+      key: key,
       onTap: () => _showVerseSheet(context, loc, lang, ref, text),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -563,6 +602,72 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
       );
     };
+  }
+
+  Future<void> _goToVerseDialog(BuildContext context, AppLocalizations loc,
+      AppLanguage lang, BibleBook book) async {
+    final chCtrl = TextEditingController(text: '${widget.chapter}');
+    final vCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        title: Text(loc.t('goToVerse')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: chCtrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: loc.t('chapter')),
+            ),
+            TextField(
+              controller: vCtrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: loc.t('verse')),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dctx, false),
+              child: Text(loc.t('cancel'))),
+          TextButton(
+              onPressed: () => Navigator.pop(dctx, true),
+              child: Text(loc.t('goTo'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final ch = int.tryParse(chCtrl.text.trim()) ?? 0;
+    final v = int.tryParse(vCtrl.text.trim()) ?? 0;
+    if (ch < 1 || ch > book.chapterCount || v < 1) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(loc.t('invalidVerse'))));
+      }
+      return;
+    }
+    final verses =
+        await BibleRepository.instance.chapter(lang, widget.bookId, ch);
+    if (v > verses.length) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(loc.t('invalidVerse'))));
+      }
+      return;
+    }
+    if (!mounted) return;
+    settings.setLastRead(widget.bookId, ch);
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(
+            settings: settings,
+            bookId: widget.bookId,
+            chapter: ch,
+            initialVerse: v),
+      ),
+    );
   }
 
   Future<void> _togglePlayChapter(AppLanguage lang) async {

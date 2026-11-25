@@ -139,7 +139,9 @@ class _BooksScreenState extends State<BooksScreen> {
               child: Text(b.abbrIn(lang),
                   style: const TextStyle(fontSize: 11)),
             ),
-            title: Text(b.nameIn(lang)),
+            title: Text(widget.settings.trilingual
+                ? '${b.nameIn(AppLanguage.en)} · ${b.nameIn(AppLanguage.hi)} · ${b.nameIn(AppLanguage.pa)}'
+                : b.nameIn(lang)),
             subtitle: Text('${b.chapterCount} ${LocalizationScope.of(context).t('chapters')}'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
