@@ -39,11 +39,17 @@ class BibleText {
   final String license;
   final Map<String, List<List<String>>> books;
 
+  /// Name of this Bible version in all three languages.
+  final Map<AppLanguage, String> versionName;
+
   const BibleText({
     required this.version,
     required this.license,
     required this.books,
+    this.versionName = const {},
   });
+
+  String versionNameIn(AppLanguage l) => versionName[l] ?? version;
 
   List<String>? chapterVerses(String bookId, int chapter) {
     final b = books[bookId];

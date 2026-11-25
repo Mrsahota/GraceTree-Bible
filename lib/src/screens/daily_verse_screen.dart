@@ -21,6 +21,7 @@ class DailyVerseScreen extends StatefulWidget {
 
 class _DailyVerseScreenState extends State<DailyVerseScreen> {
   Future<Map<String, String>>? _allFuture;
+  Future<Map<AppLanguage, String>>? _triFuture;
   AppLanguage? _loadedFor;
 
   void _load(AppLanguage lang) {
@@ -36,6 +37,14 @@ class _DailyVerseScreenState extends State<DailyVerseScreen> {
         map[key] = t.verse(r.book, r.chapter, r.verse) ?? '';
       }
       return map;
+    }();
+    final daily = ContentRepository.instance.dailyFor(DateTime.now());
+    _triFuture = () async {
+      final m = <AppLanguage, String>{};
+      for (final l in AppLanguage.values) {
+        m[l] = await repo.verse(l, daily.book, daily.chapter, daily.verse) ?? '';
+      }
+      return m;
     }();
   }
 
@@ -90,6 +99,36 @@ class _DailyVerseScreenState extends State<DailyVerseScreen> {
                               .textTheme
                               .bodyLarge
                               ?.copyWith(height: 1.5, fontSize: 20)),
+                      if (widget.settings.trilingual)
+                        FutureBuilder<Map<AppLanguage, String>>(
+                          future: _triFuture,
+                          builder: (context, ts) {
+                            if (!ts.hasData) return const SizedBox.shrink();
+                            final m = ts.data!;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: AppLanguage.values
+                                  .where((l) => l != lang)
+                                  .map((l) => Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Text(
+                                          '${l.nativeName}: ${m[l] ?? ''}',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                height: 1.4,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface
+                                                    .withValues(alpha: 0.75),
+                                              ),
+                                        ),
+                                      ))
+                                  .toList(),
+                            );
+                          },
+                        ),
                       const SizedBox(height: 8),
                       Text(repo.displayRef(lang, today),
                           style: TextStyle(

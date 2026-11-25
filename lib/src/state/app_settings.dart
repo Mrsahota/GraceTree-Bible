@@ -27,6 +27,10 @@ class AppSettings extends ChangeNotifier {
   String wallpaperId = 'orchard';
   double fontSize = 18;
 
+  /// When true, books/chapters/verses/daily verse are shown in all three
+  /// languages together (English / Hindi / Punjabi).
+  bool trilingual = true;
+
   /// "BOOK.chapter.verse" -> manual font/color for that verse.
   final Map<String, VerseStyle> verseStyles = {};
 
@@ -44,10 +48,11 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
-    language = AppLanguage.values.byName(p.getString('language') ?? 'en');
+    language = _parseLanguage(p.getString('language'));
     themeId = p.getString('theme') ?? 'grace';
     wallpaperId = p.getString('wallpaper') ?? 'orchard';
     fontSize = p.getDouble('fontSize') ?? 18;
+    trilingual = p.getBool('trilingual') ?? true;
     lastBook = p.getString('lastBook') ?? 'GEN';
     lastChapter = p.getInt('lastChapter') ?? 1;
     final vs = p.getString('verseStyles');
@@ -73,6 +78,7 @@ class AppSettings extends ChangeNotifier {
     await p.setString('theme', themeId);
     await p.setString('wallpaper', wallpaperId);
     await p.setDouble('fontSize', fontSize);
+    await p.setBool('trilingual', trilingual);
     await p.setString('lastBook', lastBook);
     await p.setInt('lastChapter', lastChapter);
     await p.setString(
@@ -112,6 +118,11 @@ class AppSettings extends ChangeNotifier {
 
   void setFontSize(double v) {
     fontSize = v;
+    _changed();
+  }
+
+  void setTrilingual(bool v) {
+    trilingual = v;
     _changed();
   }
 
@@ -171,6 +182,7 @@ class AppSettings extends ChangeNotifier {
     themeId = 'grace';
     wallpaperId = 'orchard';
     fontSize = 18;
+    trilingual = true;
     lastBook = 'GEN';
     lastChapter = 1;
     verseStyles.clear();

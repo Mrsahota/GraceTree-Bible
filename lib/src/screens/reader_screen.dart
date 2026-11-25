@@ -48,17 +48,23 @@ class ReaderScreen extends StatefulWidget {
 }
 
 class _ReaderScreenState extends State<ReaderScreen> {
-  Future<List<String>>? _chapterFuture;
+  Future<Map<AppLanguage, List<String>>>? _allFuture;
   AppLanguage? _loadedFor;
   int _playingVerse = -1;
 
   AppSettings get settings => widget.settings;
 
   void _load(AppLanguage lang) {
-    if (_loadedFor == lang && _chapterFuture != null) return;
+    if (_loadedFor == lang && _allFuture != null) return;
     _loadedFor = lang;
-    _chapterFuture = BibleRepository.instance
-        .chapter(lang, widget.bookId, widget.chapter);
+    final repo = BibleRepository.instance;
+    _allFuture = () async {
+      final m = <AppLanguage, List<String>>{};
+      for (final l in AppLanguage.values) {
+        m[l] = await repo.chapter(l, widget.bookId, widget.chapter);
+      }
+      return m;
+    }();
     AudioBibleService.instance.setLanguage(lang);
   }
 
@@ -141,8 +147,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<List<String>>(
-        future: _chapterFuture,
+      body: FutureBuilder<Map<AppLanguage, List<String>>>(
+        future: _allFuture,
         builder: (context, snap) {
           if (!snap.hasData) {
             return Center(
@@ -155,7 +161,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ],
             ));
           }
-          final verses = snap.data!;
+          final all = snap.data!;
+          final verses = all[lang] ?? const <String>[];
           return ListView.builder(
             padding: const EdgeInsets.only(bottom: 80),
             itemCount: verses.length + 2,
@@ -167,7 +174,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 return _footer(context, loc, lang, book, conclusion);
               }
               final vIndex = i - 1;
-              return _verseTile(context, loc, lang, vIndex, verses[vIndex]);
+              return _verseTile(context, loc, lang, vIndex, verses[vIndex], all);
             },
           );
         },
@@ -185,10 +192,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${book.nameIn(lang)} — ${loc.t('chapter')} ${widget.chapter}',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge),
+              Text(
+                settings.trilingual
+                    ? '${book.nameIn(AppLanguage.en)} · ${book.nameIn(AppLanguage.hi)} · ${book.nameIn(AppLanguage.pa)} — ${loc.t('chapter')} ${widget.chapter}'
+                    : '${book.nameIn(lang)} — ${loc.t('chapter')} ${widget.chapter}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               if (photo != null) ...[
                 const SizedBox(height: 8),
                 ClipRRect(
@@ -260,7 +269,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Widget _verseTile(BuildContext context, AppLocalizations loc,
-      AppLanguage lang, int vIndex, String text) {
+      AppLanguage lang, int vIndex, String text,
+      Map<AppLanguage, List<String>> all) {
     final ref = VerseRef(widget.bookId, widget.chapter, vIndex + 1);
     final key = ref.key;
     final style = settings.verseStyles[key];
@@ -286,33 +296,60 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   : null,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: '${vIndex + 1} ',
-                style: TextStyle(
-                  fontSize: settings.fontSize * 0.68,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
-                  fontFamily: font?.family,
-                  fontFamilyFallback: font?.fallback,
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${vIndex + 1} ',
+                    style: TextStyle(
+                      fontSize: settings.fontSize * 0.68,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                      fontFamily: font?.family,
+                      fontFamilyFallback: font?.fallback,
+                    ),
+                  ),
+                  TextSpan(
+                    text: text,
+                    style: TextStyle(
+                      fontSize: settings.fontSize,
+                      height: 1.5,
+                      color: vColor != null
+                          ? Color(vColor)
+                          : Theme.of(context).colorScheme.onSurface,
+                      fontFamily: font?.family,
+                      fontFamilyFallback: font?.fallback,
+                    ),
+                  ),
+                ],
               ),
-              TextSpan(
-                text: text,
-                style: TextStyle(
-                  fontSize: settings.fontSize,
-                  height: 1.5,
-                  color: vColor != null
-                      ? Color(vColor)
-                      : Theme.of(context).colorScheme.onSurface,
-                  fontFamily: font?.family,
-                  fontFamilyFallback: font?.fallback,
-                ),
-              ),
-            ],
-          ),
+            ),
+            if (settings.trilingual)
+              ...AppLanguage.values.where((l) => l != lang).map((l) {
+                final others = all[l];
+                final t = (others != null && vIndex < others.length)
+                    ? others[vIndex]
+                    : '';
+                if (t.isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                    '${l.nativeName}: $t',
+                    style: TextStyle(
+                      fontSize: settings.fontSize * 0.78,
+                      height: 1.35,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.72),
+                    ),
+                  ),
+                );
+              }),
+          ],
         ),
       ),
     );
