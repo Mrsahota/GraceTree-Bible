@@ -200,7 +200,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ? (_verseKeys[vIndex] ??= GlobalKey())
                   : null;
               return _verseTile(context, loc, lang, vIndex, verses[vIndex], all,
-                  key: vKey);
+                  tileKey: vKey);
             },
           );
         },
@@ -308,7 +308,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _verseTile(BuildContext context, AppLocalizations loc,
       AppLanguage lang, int vIndex, String text,
       Map<AppLanguage, List<String>> all,
-      {Key? key}) {
+      {Key? tileKey}) {
     final ref = VerseRef(widget.bookId, widget.chapter, vIndex + 1);
     final key = ref.key;
     final style = settings.verseStyles[key];
@@ -321,7 +321,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final isPlaying = _playingVerse == vIndex;
 
     return GestureDetector(
-      key: key,
+      key: tileKey,
       onTap: () => _showVerseSheet(context, loc, lang, ref, text),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
