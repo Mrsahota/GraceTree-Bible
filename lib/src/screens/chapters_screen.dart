@@ -23,7 +23,10 @@ class ChaptersScreen extends StatelessWidget {
     final bookNote = ContentRepository.instance.bookNote(bookId)?.inLang(lang);
 
     return Scaffold(
-      appBar: AppBar(title: Text(book.nameIn(lang))),
+      appBar: AppBar(
+        title: Text(widget.settings.trilingual
+            ? '${book.nameIn(AppLanguage.en)} · ${book.nameIn(AppLanguage.hi)} · ${book.nameIn(AppLanguage.pa)}'
+            : book.nameIn(lang))),
       body: CustomScrollView(
         slivers: [
           if (bookNote != null)

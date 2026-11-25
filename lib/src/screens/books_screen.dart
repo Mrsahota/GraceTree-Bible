@@ -112,12 +112,13 @@ class _BooksScreenState extends State<BooksScreen> {
             ),
             child: Center(
               child: Text(
-                b.abbrIn(lang),
+                widget.settings.trilingual
+                    ? '${b.abbrIn(AppLanguage.en)} · ${b.abbrIn(AppLanguage.hi)} · ${b.abbrIn(AppLanguage.pa)}'
+                    : b.abbrIn(lang),
                 textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: widget.settings.trilingual ? 11 : null),
               ),
             ),
           ),

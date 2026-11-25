@@ -44,11 +44,19 @@ class AppStrings {
 
 /// Synchronous accessor for localized UI strings in the current language.
 class AppLocalizations {
-  AppLocalizations(this.language);
+  AppLocalizations(this.language, {this.trilingual = false});
 
   final AppLanguage language;
 
+  /// True in "All 3 languages" mode.
+  final bool trilingual;
+
   String t(String key) => AppStrings.get(language, key);
+
+  /// Label in all three languages joined with ' | ' when trilingual mode is on.
+  String t3(String key) => trilingual
+      ? AppLanguage.values.map((l) => AppStrings.get(l, key)).join(' | ')
+      : t(key);
 }
 
 /// InheritedWidget that exposes the current [AppLocalizations].
@@ -65,5 +73,6 @@ class LocalizationScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(LocalizationScope oldWidget) =>
-      loc.language != oldWidget.loc.language;
+      loc.language != oldWidget.loc.language ||
+      loc.trilingual != oldWidget.trilingual;
 }

@@ -51,7 +51,7 @@ class _AudioScreenState extends State<AudioScreen> {
     final audio = AudioBibleService.instance;
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc.t('audioBible'))),
+      appBar: AppBar(title: Text(loc.t3('audioBible'))),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

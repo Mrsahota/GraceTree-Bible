@@ -15,7 +15,7 @@ class AboutScreen extends StatelessWidget {
     final loc = LocalizationScope.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc.t('about'))),
+      appBar: AppBar(title: Text(loc.t3('about'))),
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [

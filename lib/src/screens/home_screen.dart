@@ -180,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Icon(Icons.wb_sunny,
                                 color: Theme.of(context).colorScheme.primary),
                             const SizedBox(width: 8),
-                            Text(loc.t('dailyVerseOf'),
+                            Text(loc.t3('dailyVerseOf'),
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
@@ -255,7 +255,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   child: ListTile(
                     leading: const Icon(Icons.history),
-                    title: Text(loc.t('continueReading')),
+                    title: Text(loc.t3('continueReading')),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -297,18 +297,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     childAspectRatio: 0.95,
                   ),
                   delegate: SliverChildListDelegate([
-                    _menuItem(context, Icons.menu_book, loc.t('readBible'),
+                    _menuItem(context, Icons.menu_book, loc.t3('readBible'),
                         () => BooksScreen(settings: settings)),
-                    _menuItem(context, Icons.wb_sunny, loc.t('dailyVerse'),
+                    _menuItem(context, Icons.wb_sunny, loc.t3('dailyVerse'),
                         () => DailyVerseScreen(settings: settings)),
-                    _menuItem(context, Icons.topic, loc.t('topics'),
+                    _menuItem(context, Icons.topic, loc.t3('topics'),
                         () => TopicsScreen(settings: settings)),
-                    _menuItem(context, Icons.headphones, loc.t('audioBible'),
+                    _menuItem(context, Icons.headphones, loc.t3('audioBible'),
                         () => AudioScreen(settings: settings)),
                     _menuItem(context, Icons.palette,
-                        loc.t('themesAndWallpapers'),
+                        loc.t3('themesAndWallpapers'),
                         () => ThemesScreen(settings: settings)),
-                    _menuItem(context, Icons.settings, loc.t('settings'),
+                    _menuItem(context, Icons.settings, loc.t3('settings'),
                         () => SettingsScreen(settings: settings)),
                   ]),
                 ),

@@ -57,7 +57,7 @@ class _DailyVerseScreenState extends State<DailyVerseScreen> {
     final today = ContentRepository.instance.dailyFor(DateTime.now());
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc.t('dailyVerse'))),
+      appBar: AppBar(title: Text(loc.t3('dailyVerse'))),
       body: FutureBuilder<Map<String, String>>(
         future: _allFuture,
         builder: (context, snap) {

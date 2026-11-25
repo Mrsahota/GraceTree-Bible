@@ -17,7 +17,7 @@ class ThemesScreen extends StatelessWidget {
     final loc = LocalizationScope.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc.t('themesAndWallpapers'))),
+      appBar: AppBar(title: Text(loc.t3('themesAndWallpapers'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [

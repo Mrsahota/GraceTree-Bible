@@ -31,7 +31,8 @@ class GraceTreeApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) {
-        final loc = AppLocalizations(settings.language);
+        final loc = AppLocalizations(settings.language,
+            trilingual: settings.trilingual);
         return LocalizationScope(
           loc: loc,
           child: MaterialApp(

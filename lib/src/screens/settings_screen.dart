@@ -17,7 +17,7 @@ class SettingsScreen extends StatelessWidget {
     final loc = LocalizationScope.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc.t('settings'))),
+      appBar: AppBar(title: Text(loc.t3('settings'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [

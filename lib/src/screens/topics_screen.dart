@@ -20,7 +20,17 @@ class TopicsScreen extends StatelessWidget {
     final topics = ContentRepository.instance.topics;
 
     return Scaffold(
-      appBar: AppBar(title: Text(loc.t('topics'))),
+      appBar: AppBar(
+        title: Text(loc.t3('topics')),
+        actions: [
+          IconButton(
+            tooltip: loc.t('search'),
+            icon: const Icon(Icons.search),
+            onPressed: () => showSearch(
+                context: context, delegate: _TopicSearchDelegate(settings)),
+          ),
+        ],
+      ),
       body: ListView.builder(
         padding: const EdgeInsets.all(10),
         itemCount: topics.length,
@@ -50,6 +60,69 @@ class TopicsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TopicSearchDelegate extends SearchDelegate<String> {
+  final AppSettings settings;
+  _TopicSearchDelegate(this.settings);
+
+  List<StudyTopic> _results() {
+    final q = query.trim().toLowerCase();
+    final topics = ContentRepository.instance.topics;
+    if (q.isEmpty) return topics;
+    // search in ALL languages so Hindi/Punjabi/English queries all work
+    return topics
+        .where((t) => AppLanguage.values.any((l) =>
+            t.title.inLang(l).toLowerCase().contains(q) ||
+            t.body.inLang(l).toLowerCase().contains(q)))
+        .toList();
+  }
+
+  @override
+  List<Widget> buildActions(BuildContext context) => [
+        IconButton(
+            icon: const Icon(Icons.clear), onPressed: () => query = '')
+      ];
+
+  @override
+  Widget buildLeading(BuildContext context) => IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => close(context, ''),
+      );
+
+  Widget _list(BuildContext context) {
+    final lang = settings.language;
+    final items = _results();
+    return ListView.builder(
+      itemCount: items.length,
+      itemBuilder: (context, i) {
+        final t = items[i];
+        return ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.topic)),
+          title: Text(settings.trilingual
+              ? AppLanguage.values.map((l) => t.title.inLang(l)).join(' | ')
+              : t.title.inLang(lang)),
+          subtitle: Text(t.body.inLang(lang),
+              maxLines: 2, overflow: TextOverflow.ellipsis),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    TopicDetailScreen(settings: settings, topic: t),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget buildResults(BuildContext context) => _list(context);
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _list(context);
 }
 
 class TopicDetailScreen extends StatelessWidget {
