@@ -1,0 +1,2 @@
+The King James Version of the Holy Bible is in the Public Domain.
+Source: thiagobodruk/bible (json/en_kjv.json), based on the public domain KJV text.

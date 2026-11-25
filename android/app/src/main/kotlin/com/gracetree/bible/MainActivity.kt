@@ -1,4 +1,4 @@
-package com.example.gracetree_bible
+package com.gracetree.bible
 
 import io.flutter.embedding.android.FlutterActivity
 

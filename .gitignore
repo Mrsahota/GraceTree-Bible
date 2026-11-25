@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Play Store signing key — NEVER commit this file
+android/key.properties
+*.jks
+*.keystore
+__pycache__/
+*.pyc

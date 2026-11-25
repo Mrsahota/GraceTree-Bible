@@ -1,0 +1,994 @@
+{
+ "books": [
+  {
+   "id": "GEN",
+   "testament": "OT",
+   "chapters": 50,
+   "name": {
+    "en": "Genesis",
+    "hi": "उत्पत्ति",
+    "pa": "ਉਤਪਤ"
+   },
+   "abbr": {
+    "en": "Gen",
+    "hi": "उत्प.",
+    "pa": "ਉਤ"
+   }
+  },
+  {
+   "id": "EXO",
+   "testament": "OT",
+   "chapters": 40,
+   "name": {
+    "en": "Exodus",
+    "hi": "निर्गमन",
+    "pa": "ਕੂਚ"
+   },
+   "abbr": {
+    "en": "Exo",
+    "hi": "निर्ग.",
+    "pa": "ਕੂਚ"
+   }
+  },
+  {
+   "id": "LEV",
+   "testament": "OT",
+   "chapters": 27,
+   "name": {
+    "en": "Leviticus",
+    "hi": "लैव्यव्यवस्था",
+    "pa": "ਲੇਵੀਆਂ ਦੀ ਪੋਥੀ"
+   },
+   "abbr": {
+    "en": "Lev",
+    "hi": "लैव्य.",
+    "pa": "ਲੇਵੀ"
+   }
+  },
+  {
+   "id": "NUM",
+   "testament": "OT",
+   "chapters": 36,
+   "name": {
+    "en": "Numbers",
+    "hi": "गिनती",
+    "pa": "ਗਿਣਤੀ"
+   },
+   "abbr": {
+    "en": "Num",
+    "hi": "गिन.",
+    "pa": "ਗਿਣ"
+   }
+  },
+  {
+   "id": "DEU",
+   "testament": "OT",
+   "chapters": 34,
+   "name": {
+    "en": "Deuteronomy",
+    "hi": "व्यवस्थाविवरण",
+    "pa": "ਬਿਵਸਥਾ ਸਾਰ"
+   },
+   "abbr": {
+    "en": "Deut",
+    "hi": "व्यव.",
+    "pa": "ਬਿਵ"
+   }
+  },
+  {
+   "id": "JOS",
+   "testament": "OT",
+   "chapters": 24,
+   "name": {
+    "en": "Joshua",
+    "hi": "यहोशू",
+    "pa": "ਯਹੋਸ਼ੁਆ"
+   },
+   "abbr": {
+    "en": "Josh",
+    "hi": "यहो.",
+    "pa": "ਯਹੋਸ਼ੁ"
+   }
+  },
+  {
+   "id": "JDG",
+   "testament": "OT",
+   "chapters": 21,
+   "name": {
+    "en": "Judges",
+    "hi": "न्यायियों",
+    "pa": "ਨਿਆਂਈਆਂ ਦੀ ਪੋਥੀ"
+   },
+   "abbr": {
+    "en": "Judg",
+    "hi": "न्याय.",
+    "pa": "ਨਿਆਂਈ"
+   }
+  },
+  {
+   "id": "RUT",
+   "testament": "OT",
+   "chapters": 4,
+   "name": {
+    "en": "Ruth",
+    "hi": "रूत",
+    "pa": "ਰੂਥ"
+   },
+   "abbr": {
+    "en": "Ruth",
+    "hi": "रूत",
+    "pa": "ਰੂਥ"
+   }
+  },
+  {
+   "id": "1SA",
+   "testament": "OT",
+   "chapters": 31,
+   "name": {
+    "en": "1 Samuel",
+    "hi": "शमूएल की पहली पुस्तक",
+    "pa": "1 ਸਮੂਏਲ"
+   },
+   "abbr": {
+    "en": "1Sam",
+    "hi": "1 शमू.",
+    "pa": "1ਸਮੂ"
+   }
+  },
+  {
+   "id": "2SA",
+   "testament": "OT",
+   "chapters": 24,
+   "name": {
+    "en": "2 Samuel",
+    "hi": "शमूएल की दूसरी पुस्तक",
+    "pa": "2 ਸਮੂਏਲ"
+   },
+   "abbr": {
+    "en": "2Sam",
+    "hi": "2 शमू.",
+    "pa": "2ਸਮੂ"
+   }
+  },
+  {
+   "id": "1KI",
+   "testament": "OT",
+   "chapters": 22,
+   "name": {
+    "en": "1 Kings",
+    "hi": "राजाओं की पहली पुस्तक",
+    "pa": "1 ਰਾਜਿਆਂ"
+   },
+   "abbr": {
+    "en": "1Kgs",
+    "hi": "1 राजा.",
+    "pa": "1ਰਾਜਾ"
+   }
+  },
+  {
+   "id": "2KI",
+   "testament": "OT",
+   "chapters": 25,
+   "name": {
+    "en": "2 Kings",
+    "hi": "राजाओं की दूसरी पुस्तक",
+    "pa": "2 ਰਾਜਿਆਂ"
+   },
+   "abbr": {
+    "en": "2Kgs",
+    "hi": "2 राजा.",
+    "pa": "2ਰਾਜਾ"
+   }
+  },
+  {
+   "id": "1CH",
+   "testament": "OT",
+   "chapters": 29,
+   "name": {
+    "en": "1 Chronicles",
+    "hi": "इतिहास की पहली पुस्तक",
+    "pa": "1 ਇਤਿਹਾਸ"
+   },
+   "abbr": {
+    "en": "1Chr",
+    "hi": "1 इति.",
+    "pa": "1ਇਤ"
+   }
+  },
+  {
+   "id": "2CH",
+   "testament": "OT",
+   "chapters": 36,
+   "name": {
+    "en": "2 Chronicles",
+    "hi": "इतिहास की दूसरी पुस्तक",
+    "pa": "2 ਇਤਿਹਾਸ"
+   },
+   "abbr": {
+    "en": "2Chr",
+    "hi": "2 इति.",
+    "pa": "2ਇਤ"
+   }
+  },
+  {
+   "id": "EZR",
+   "testament": "OT",
+   "chapters": 10,
+   "name": {
+    "en": "Ezra",
+    "hi": "एज्रा",
+    "pa": "ਅਜ਼ਰਾ"
+   },
+   "abbr": {
+    "en": "Ezra",
+    "hi": "एज्रा",
+    "pa": "ਅਜ਼ਰਾ"
+   }
+  },
+  {
+   "id": "NEH",
+   "testament": "OT",
+   "chapters": 13,
+   "name": {
+    "en": "Nehemiah",
+    "hi": "नहेम्याह",
+    "pa": "ਨਹਮਯਾਹ"
+   },
+   "abbr": {
+    "en": "Neh",
+    "hi": "नहे.",
+    "pa": "ਨਹ"
+   }
+  },
+  {
+   "id": "EST",
+   "testament": "OT",
+   "chapters": 10,
+   "name": {
+    "en": "Esther",
+    "hi": "एस्तेर",
+    "pa": "ਅਸਤਰ"
+   },
+   "abbr": {
+    "en": "Esth",
+    "hi": "एस्ते.",
+    "pa": "ਅਸਤ"
+   }
+  },
+  {
+   "id": "JOB",
+   "testament": "OT",
+   "chapters": 42,
+   "name": {
+    "en": "Job",
+    "hi": "अय्यूब",
+    "pa": "ਅੱਯੂਬ"
+   },
+   "abbr": {
+    "en": "Job",
+    "hi": "अय्यू.",
+    "pa": "ਅੱਯੂਬ"
+   }
+  },
+  {
+   "id": "PSA",
+   "testament": "OT",
+   "chapters": 150,
+   "name": {
+    "en": "Psalms",
+    "hi": "भजन संहिता",
+    "pa": "ਜ਼ਬੂਰ"
+   },
+   "abbr": {
+    "en": "Ps",
+    "hi": "भज.",
+    "pa": "ਜ਼ਬੂ"
+   }
+  },
+  {
+   "id": "PRO",
+   "testament": "OT",
+   "chapters": 31,
+   "name": {
+    "en": "Proverbs",
+    "hi": "नीतिवचन",
+    "pa": "ਕਹਾਉਤਾਂ"
+   },
+   "abbr": {
+    "en": "Prov",
+    "hi": "नीति.",
+    "pa": "ਕਹਾ"
+   }
+  },
+  {
+   "id": "ECC",
+   "testament": "OT",
+   "chapters": 12,
+   "name": {
+    "en": "Ecclesiastes",
+    "hi": "सभोपदेशक",
+    "pa": "ਉਪਦੇਸ਼ਕ ਦੀ ਪੋਥੀ"
+   },
+   "abbr": {
+    "en": "Eccl",
+    "hi": "सभो.",
+    "pa": "ਉਪ"
+   }
+  },
+  {
+   "id": "SNG",
+   "testament": "OT",
+   "chapters": 8,
+   "name": {
+    "en": "Song of Solomon",
+    "hi": "श्रेष्ठगीत",
+    "pa": "ਸਰੇਸ਼ਟ ਗੀਤ"
+   },
+   "abbr": {
+    "en": "Song",
+    "hi": "श्रेष्ठ.",
+    "pa": "ਸਰੇਸ਼ਟ"
+   }
+  },
+  {
+   "id": "ISA",
+   "testament": "OT",
+   "chapters": 66,
+   "name": {
+    "en": "Isaiah",
+    "hi": "यशायाह",
+    "pa": "ਯਸਾਯਾਹ"
+   },
+   "abbr": {
+    "en": "Isa",
+    "hi": "यशा.",
+    "pa": "ਯਸਾ"
+   }
+  },
+  {
+   "id": "JER",
+   "testament": "OT",
+   "chapters": 52,
+   "name": {
+    "en": "Jeremiah",
+    "hi": "यिर्मयाह",
+    "pa": "ਯਿਰਮਿਯਾਹ"
+   },
+   "abbr": {
+    "en": "Jer",
+    "hi": "यिर्म.",
+    "pa": "ਯਿਰ"
+   }
+  },
+  {
+   "id": "LAM",
+   "testament": "OT",
+   "chapters": 5,
+   "name": {
+    "en": "Lamentations",
+    "hi": "विलापगीत",
+    "pa": "ਵਿਰਲਾਪ"
+   },
+   "abbr": {
+    "en": "Lam",
+    "hi": "विला.",
+    "pa": "ਵਿਰ"
+   }
+  },
+  {
+   "id": "EZK",
+   "testament": "OT",
+   "chapters": 48,
+   "name": {
+    "en": "Ezekiel",
+    "hi": "यहेजकेल",
+    "pa": "ਹਿਜ਼ਕੀਏਲ"
+   },
+   "abbr": {
+    "en": "Ezek",
+    "hi": "यहे.",
+    "pa": "ਹਿਜ਼"
+   }
+  },
+  {
+   "id": "DAN",
+   "testament": "OT",
+   "chapters": 12,
+   "name": {
+    "en": "Daniel",
+    "hi": "दानिय्येल",
+    "pa": "ਦਾਨੀਏਲ"
+   },
+   "abbr": {
+    "en": "Dan",
+    "hi": "दानि.",
+    "pa": "ਦਾਨੀ"
+   }
+  },
+  {
+   "id": "HOS",
+   "testament": "OT",
+   "chapters": 14,
+   "name": {
+    "en": "Hosea",
+    "hi": "होशे",
+    "pa": "ਹੋਸ਼ੇਆ"
+   },
+   "abbr": {
+    "en": "Hos",
+    "hi": "होशे",
+    "pa": "ਹੋਸ਼ੇ"
+   }
+  },
+  {
+   "id": "JOL",
+   "testament": "OT",
+   "chapters": 3,
+   "name": {
+    "en": "Joel",
+    "hi": "योएल",
+    "pa": "ਯੋਏਲ"
+   },
+   "abbr": {
+    "en": "Joel",
+    "hi": "योए.",
+    "pa": "ਯੋਏ"
+   }
+  },
+  {
+   "id": "AMO",
+   "testament": "OT",
+   "chapters": 9,
+   "name": {
+    "en": "Amos",
+    "hi": "आमोस",
+    "pa": "ਆਮੋਸ"
+   },
+   "abbr": {
+    "en": "Amos",
+    "hi": "आमो.",
+    "pa": "ਆਮੋ"
+   }
+  },
+  {
+   "id": "OBA",
+   "testament": "OT",
+   "chapters": 1,
+   "name": {
+    "en": "Obadiah",
+    "hi": "ओबद्याह",
+    "pa": "ਓਬਦਯਾਹ"
+   },
+   "abbr": {
+    "en": "Obad",
+    "hi": "ओब.",
+    "pa": "ਓਬ"
+   }
+  },
+  {
+   "id": "JON",
+   "testament": "OT",
+   "chapters": 4,
+   "name": {
+    "en": "Jonah",
+    "hi": "योना",
+    "pa": "ਯੂਨਾਹ"
+   },
+   "abbr": {
+    "en": "Jonah",
+    "hi": "योना",
+    "pa": "ਯੂਨਾ"
+   }
+  },
+  {
+   "id": "MIC",
+   "testament": "OT",
+   "chapters": 7,
+   "name": {
+    "en": "Micah",
+    "hi": "मीका",
+    "pa": "ਮੀਕਾਹ"
+   },
+   "abbr": {
+    "en": "Mic",
+    "hi": "मीका",
+    "pa": "ਮੀਕਾ"
+   }
+  },
+  {
+   "id": "NAM",
+   "testament": "OT",
+   "chapters": 3,
+   "name": {
+    "en": "Nahum",
+    "hi": "नहूम",
+    "pa": "ਨਹੂਮ"
+   },
+   "abbr": {
+    "en": "Nah",
+    "hi": "नहू.",
+    "pa": "ਨਹੂ"
+   }
+  },
+  {
+   "id": "HAB",
+   "testament": "OT",
+   "chapters": 3,
+   "name": {
+    "en": "Habakkuk",
+    "hi": "हबक्कूक",
+    "pa": "ਹਬੱਕੂਕ"
+   },
+   "abbr": {
+    "en": "Hab",
+    "hi": "हब.",
+    "pa": "ਹਬੱ"
+   }
+  },
+  {
+   "id": "ZEP",
+   "testament": "OT",
+   "chapters": 3,
+   "name": {
+    "en": "Zephaniah",
+    "hi": "सपन्याह",
+    "pa": "ਸਫ਼ਨਯਾਹ"
+   },
+   "abbr": {
+    "en": "Zeph",
+    "hi": "सप.",
+    "pa": "ਸਫ਼"
+   }
+  },
+  {
+   "id": "HAG",
+   "testament": "OT",
+   "chapters": 2,
+   "name": {
+    "en": "Haggai",
+    "hi": "हाग्गै",
+    "pa": "ਹੱਜਈ"
+   },
+   "abbr": {
+    "en": "Hag",
+    "hi": "हाग्गै",
+    "pa": "ਹੱਜ"
+   }
+  },
+  {
+   "id": "ZEC",
+   "testament": "OT",
+   "chapters": 14,
+   "name": {
+    "en": "Zechariah",
+    "hi": "जकर्याह",
+    "pa": "ਜ਼ਕਰਯਾਹ"
+   },
+   "abbr": {
+    "en": "Zech",
+    "hi": "जक.",
+    "pa": "ਜ਼ਕ"
+   }
+  },
+  {
+   "id": "MAL",
+   "testament": "OT",
+   "chapters": 4,
+   "name": {
+    "en": "Malachi",
+    "hi": "मलाकी",
+    "pa": "ਮਲਾਕੀ"
+   },
+   "abbr": {
+    "en": "Mal",
+    "hi": "मला.",
+    "pa": "ਮਲਾ"
+   }
+  },
+  {
+   "id": "MAT",
+   "testament": "NT",
+   "chapters": 28,
+   "name": {
+    "en": "Matthew",
+    "hi": "मत्ती रचित सुसमाचार",
+    "pa": "ਮੱਤੀ ਦੀ ਇੰਜੀਲ"
+   },
+   "abbr": {
+    "en": "Matt",
+    "hi": "मत्ती",
+    "pa": "ਮੱਤੀ"
+   }
+  },
+  {
+   "id": "MRK",
+   "testament": "NT",
+   "chapters": 16,
+   "name": {
+    "en": "Mark",
+    "hi": "मरकुस रचित सुसमाचार",
+    "pa": "ਮਰਕੁਸ ਦੀ ਇੰਜੀਲ"
+   },
+   "abbr": {
+    "en": "Mark",
+    "hi": "मर.",
+    "pa": "ਮਰਕੁ"
+   }
+  },
+  {
+   "id": "LUK",
+   "testament": "NT",
+   "chapters": 24,
+   "name": {
+    "en": "Luke",
+    "hi": "लूका रचित सुसमाचार",
+    "pa": "ਲੂਕਾ ਦੀ ਇੰਜੀਲ"
+   },
+   "abbr": {
+    "en": "Luke",
+    "hi": "लूका",
+    "pa": "ਲੂਕਾ"
+   }
+  },
+  {
+   "id": "JHN",
+   "testament": "NT",
+   "chapters": 21,
+   "name": {
+    "en": "John",
+    "hi": "यूहन्ना रचित सुसमाचार",
+    "pa": "ਯੂਹੰਨਾ ਦੀ ਇੰਜੀਲ"
+   },
+   "abbr": {
+    "en": "John",
+    "hi": "यूह.",
+    "pa": "ਯੂਹ"
+   }
+  },
+  {
+   "id": "ACT",
+   "testament": "NT",
+   "chapters": 28,
+   "name": {
+    "en": "Acts",
+    "hi": "प्रेरितों के काम",
+    "pa": "ਰਸੂਲਾਂ ਦੇ ਕਰਤੱਬ"
+   },
+   "abbr": {
+    "en": "Acts",
+    "hi": "प्रेरि.",
+    "pa": "ਰਸੂਲਾਂ"
+   }
+  },
+  {
+   "id": "ROM",
+   "testament": "NT",
+   "chapters": 16,
+   "name": {
+    "en": "Romans",
+    "hi": "रोमियों के नाम पौलुस प्रेरित की पत्री",
+    "pa": "ਰੋਮੀਆਂ ਨੂੰ"
+   },
+   "abbr": {
+    "en": "Rom",
+    "hi": "रोम.",
+    "pa": "ਰੋਮ"
+   }
+  },
+  {
+   "id": "1CO",
+   "testament": "NT",
+   "chapters": 16,
+   "name": {
+    "en": "1 Corinthians",
+    "hi": "कुरिन्थियों के नाम पौलुस प्रेरित की पहली पत्री",
+    "pa": "ਕੁਰਿੰਥੀਆਂ ਨੂੰ ਪਹਿਲੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "1Cor",
+    "hi": "1कुरि.",
+    "pa": "1ਕੁਰਿੰਥੀ"
+   }
+  },
+  {
+   "id": "2CO",
+   "testament": "NT",
+   "chapters": 13,
+   "name": {
+    "en": "2 Corinthians",
+    "hi": "कुरिन्थियों के नाम पौलुस प्रेरित की दूसरी पत्री",
+    "pa": "ਕੁਰਿੰਥੀਆਂ ਨੂੰ ਦੂਜੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "2Cor",
+    "hi": "2कुरि.",
+    "pa": "2ਕੁਰਿੰਥੀ"
+   }
+  },
+  {
+   "id": "GAL",
+   "testament": "NT",
+   "chapters": 6,
+   "name": {
+    "en": "Galatians",
+    "hi": "गलातियों के नाम पौलुस प्रेरित की पत्री",
+    "pa": "ਗਲਤੀਆਂ ਨੂੰ"
+   },
+   "abbr": {
+    "en": "Gal",
+    "hi": "गला.",
+    "pa": "ਗਲਾ"
+   }
+  },
+  {
+   "id": "EPH",
+   "testament": "NT",
+   "chapters": 6,
+   "name": {
+    "en": "Ephesians",
+    "hi": "इफिसियों के नाम पौलुस प्रेरित की पत्री",
+    "pa": "ਅਫ਼ਸੀਆਂ ਨੂੰ"
+   },
+   "abbr": {
+    "en": "Eph",
+    "hi": "इफि.",
+    "pa": "ਅਫ਼"
+   }
+  },
+  {
+   "id": "PHP",
+   "testament": "NT",
+   "chapters": 4,
+   "name": {
+    "en": "Philippians",
+    "hi": "फिलिप्पियों के नाम पौलुस प्रेरित की पत्री",
+    "pa": "ਫਿਲਿੱਪੀਆਂ ਨੂੰ"
+   },
+   "abbr": {
+    "en": "Phil",
+    "hi": "फिलि.",
+    "pa": "ਫਿਲਿੱ"
+   }
+  },
+  {
+   "id": "COL",
+   "testament": "NT",
+   "chapters": 4,
+   "name": {
+    "en": "Colossians",
+    "hi": "कुलुस्सियों के नाम पौलुस प्रेरित की पत्री",
+    "pa": "ਕੁਲੁੱਸੀਆਂ ਨੂੰ"
+   },
+   "abbr": {
+    "en": "Col",
+    "hi": "कुलु.",
+    "pa": "ਕੁਲੁੱ"
+   }
+  },
+  {
+   "id": "1TH",
+   "testament": "NT",
+   "chapters": 5,
+   "name": {
+    "en": "1 Thessalonians",
+    "hi": "थिस्सलुनीकियों के नाम पौलुस प्रेरित की पहली पत्री",
+    "pa": "ਥੱਸਲੁਨੀਕੀਆ ਨੂੰ ਪਹਿਲੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "1Thess",
+    "hi": "1थिस्स.",
+    "pa": "1ਥੱਸ"
+   }
+  },
+  {
+   "id": "2TH",
+   "testament": "NT",
+   "chapters": 3,
+   "name": {
+    "en": "2 Thessalonians",
+    "hi": "थिस्सलुनीकियों के नाम पौलुस प्रेरित की दूसरी पत्री",
+    "pa": "ਥੱਸਲੁਨੀਕੀਆ ਨੂੰ ਦੂਜੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "2Thess",
+    "hi": "2 थिस्स.",
+    "pa": "2ਥੱਸ"
+   }
+  },
+  {
+   "id": "1TI",
+   "testament": "NT",
+   "chapters": 6,
+   "name": {
+    "en": "1 Timothy",
+    "hi": "तीमुथियुस के नाम प्रेरित पौलुस की पहली पत्री",
+    "pa": "ਤਿਮੋਥਿਉਸ ਨੂੰ ਪਹਿਲੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "1Tim",
+    "hi": "1 तीमु.",
+    "pa": "1ਤਿਮ"
+   }
+  },
+  {
+   "id": "2TI",
+   "testament": "NT",
+   "chapters": 4,
+   "name": {
+    "en": "2 Timothy",
+    "hi": "तीमुथियुस के नाम प्रेरित पौलुस की दूसरी पत्री",
+    "pa": "ਤਿਮੋਥਿਉਸ ਨੂੰ ਦੂਜੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "2Tim",
+    "hi": "2 तीमु.",
+    "pa": "2ਤਿਮ"
+   }
+  },
+  {
+   "id": "TIT",
+   "testament": "NT",
+   "chapters": 3,
+   "name": {
+    "en": "Titus",
+    "hi": "तीतुस के नाम प्रेरित पौलुस की पत्री",
+    "pa": "ਤੀਤੁਸ ਨੂੰ"
+   },
+   "abbr": {
+    "en": "Titus",
+    "hi": "तीतु.",
+    "pa": "ਤੀਤੁ"
+   }
+  },
+  {
+   "id": "PHM",
+   "testament": "NT",
+   "chapters": 1,
+   "name": {
+    "en": "Philemon",
+    "hi": "फिलेमोन के नाम प्रेरित पौलुस की पत्री",
+    "pa": "ਫਿਲੇਮੋਨ ਨੂੰ"
+   },
+   "abbr": {
+    "en": "Phlm",
+    "hi": "फिले.",
+    "pa": "ਫਿਲੇ"
+   }
+  },
+  {
+   "id": "HEB",
+   "testament": "NT",
+   "chapters": 13,
+   "name": {
+    "en": "Hebrews",
+    "hi": "इब्रानियों के नाम पत्री",
+    "pa": "ਇਬਰਾਨੀਆਂ ਨੂੰ"
+   },
+   "abbr": {
+    "en": "Heb",
+    "hi": "इब्रा.",
+    "pa": "ਇਬਰਾ"
+   }
+  },
+  {
+   "id": "JAS",
+   "testament": "NT",
+   "chapters": 5,
+   "name": {
+    "en": "James",
+    "hi": "याकूब की पत्री",
+    "pa": "ਯਾਕੂਬ ਦੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "Jas",
+    "hi": "याकू.",
+    "pa": "ਯਾਕੂ"
+   }
+  },
+  {
+   "id": "1PE",
+   "testament": "NT",
+   "chapters": 5,
+   "name": {
+    "en": "1 Peter",
+    "hi": "पतरस की पहली पत्री",
+    "pa": "ਪਤਰਸ ਦੀ ਪਹਿਲੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "1Pet",
+    "hi": "1 पत.",
+    "pa": "1ਪਤ"
+   }
+  },
+  {
+   "id": "2PE",
+   "testament": "NT",
+   "chapters": 3,
+   "name": {
+    "en": "2 Peter",
+    "hi": "पतरस की दूसरी पत्री",
+    "pa": "ਪਤਰਸ ਦੀ ਦੂਜੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "2Pet",
+    "hi": "2 पत.",
+    "pa": "2ਪਤ"
+   }
+  },
+  {
+   "id": "1JN",
+   "testament": "NT",
+   "chapters": 5,
+   "name": {
+    "en": "1 John",
+    "hi": "यूहन्ना की पहली पत्री",
+    "pa": "ਯੂਹੰਨਾ ਦੀ ਪਹਿਲੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "1John",
+    "hi": "1 यूह.",
+    "pa": "1ਯੂਹ"
+   }
+  },
+  {
+   "id": "2JN",
+   "testament": "NT",
+   "chapters": 1,
+   "name": {
+    "en": "2 John",
+    "hi": "यूहन्ना की दूसरी पत्री",
+    "pa": "ਯੂਹੰਨਾ ਦੀ ਦੂਜੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "2John",
+    "hi": "2 यूह.",
+    "pa": "2ਯੂਹ"
+   }
+  },
+  {
+   "id": "3JN",
+   "testament": "NT",
+   "chapters": 1,
+   "name": {
+    "en": "3 John",
+    "hi": "यूहन्ना की तीसरी पत्री",
+    "pa": "ਯੂਹੰਨਾ ਦੀ ਤੀਸਰੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "3John",
+    "hi": "3 यूह.",
+    "pa": "3ਯੂਹ"
+   }
+  },
+  {
+   "id": "JUD",
+   "testament": "NT",
+   "chapters": 1,
+   "name": {
+    "en": "Jude",
+    "hi": "यहूदा की पत्री",
+    "pa": "ਯਹੂਦਾਹ ਦੀ ਪੱਤ੍ਰੀ"
+   },
+   "abbr": {
+    "en": "Jude",
+    "hi": "यहू.",
+    "pa": "ਯਹੂ"
+   }
+  },
+  {
+   "id": "REV",
+   "testament": "NT",
+   "chapters": 22,
+   "name": {
+    "en": "Revelation",
+    "hi": "यूहन्ना का प्रकाशितवाक्य",
+    "pa": "ਯੂਹੰਨਾ ਦੇ ਪਰਕਾਸ਼ ਦੀ ਪੋਥੀ"
+   },
+   "abbr": {
+    "en": "Rev",
+    "hi": "प्रका.",
+    "pa": "ਪਰਕਾਸ਼"
+   }
+  }
+ ]
+}

@@ -1,0 +1,550 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../audio/audio_bible.dart';
+import '../data/bible_repository.dart';
+import '../data/content_repository.dart';
+import '../l10n/app_localizations.dart';
+import '../models/bible.dart';
+import '../state/app_settings.dart';
+import '../themes/verse_fonts.dart';
+import 'chapters_screen.dart';
+
+/// Chapter photos ("photo chapter to chapter on the situation of the
+/// chapter") for the key chapters; other chapters get a themed placeholder.
+const Map<String, String> chapterPhotos = {
+  'GEN.1': 'assets/images/chapters/GEN.1.jpg',
+  'GEN.3': 'assets/images/chapters/GEN.3.jpg',
+  'EXO.20': 'assets/images/chapters/EXO.20.jpg',
+  'PSA.23': 'assets/images/chapters/PSA.23.jpg',
+  'ISA.53': 'assets/images/chapters/ISA.53.jpg',
+  'MAT.5': 'assets/images/chapters/MAT.5.jpg',
+  'LUK.15': 'assets/images/chapters/LUK.15.jpg',
+  'JHN.3': 'assets/images/chapters/JHN.3.jpg',
+  'JHN.11': 'assets/images/chapters/JHN.11.jpg',
+  'ACT.2': 'assets/images/chapters/ACT.2.jpg',
+  'ROM.8': 'assets/images/chapters/ROM.8.jpg',
+  '1CO.13': 'assets/images/chapters/1CO.13.jpg',
+  'HEB.11': 'assets/images/chapters/HEB.11.jpg',
+  'REV.21': 'assets/images/chapters/REV.21.jpg',
+};
+
+/// Reader: one chapter of the Bible with per-verse fonts/colors, highlights,
+/// bookmarks, verse notes, chapter photo, chapter conclusion and audio.
+class ReaderScreen extends StatefulWidget {
+  final AppSettings settings;
+  final String bookId;
+  final int chapter;
+
+  const ReaderScreen({
+    super.key,
+    required this.settings,
+    required this.bookId,
+    required this.chapter,
+  });
+
+  @override
+  State<ReaderScreen> createState() => _ReaderScreenState();
+}
+
+class _ReaderScreenState extends State<ReaderScreen> {
+  Future<List<String>>? _chapterFuture;
+  AppLanguage? _loadedFor;
+  int _playingVerse = -1;
+
+  AppSettings get settings => widget.settings;
+
+  void _load(AppLanguage lang) {
+    if (_loadedFor == lang && _chapterFuture != null) return;
+    _loadedFor = lang;
+    _chapterFuture = BibleRepository.instance
+        .chapter(lang, widget.bookId, widget.chapter);
+    AudioBibleService.instance.setLanguage(lang);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AudioBibleService.instance.addListener(_onAudio);
+  }
+
+  @override
+  void didUpdateWidget(covariant ReaderScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.bookId != widget.bookId ||
+        oldWidget.chapter != widget.chapter) {
+      _loadedFor = null;
+      _playingVerse = -1;
+    }
+  }
+
+  @override
+  void dispose() {
+    AudioBibleService.instance.removeListener(_onAudio);
+    AudioBibleService.instance.stop();
+    super.dispose();
+  }
+
+  void _onAudio() {
+    final idx = AudioBibleService.instance.currentVerseIndex;
+    if (idx == _playingVerse) return;
+    // defer so we never call setState during build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _playingVerse = idx ?? -1);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = LocalizationScope.of(context);
+    final lang = settings.language;
+    _load(lang); // memoized per language; safe during build
+    final book = BibleRepository.instance.book(widget.bookId);
+    final photoKey = '${widget.bookId}.${widget.chapter}';
+    final photo = chapterPhotos[photoKey];
+    final conclusion =
+        ContentRepository.instance.chapterNote(widget.bookId, widget.chapter);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${book.nameIn(lang)} ${widget.chapter}'),
+        actions: [
+          IconButton(
+            tooltip: loc.t('previousChapter'),
+            icon: const Icon(Icons.chevron_left),
+            onPressed: widget.chapter > 1 ? _goToChapter(widget.chapter - 1) : null,
+          ),
+          IconButton(
+            tooltip: loc.t('playChapter'),
+            icon: Icon(AudioBibleService.instance.speaking
+                ? Icons.stop_circle
+                : Icons.play_circle),
+            onPressed: () => _togglePlayChapter(lang),
+          ),
+          IconButton(
+            tooltip: loc.t('nextChapter'),
+            icon: const Icon(Icons.chevron_right),
+            onPressed: widget.chapter < book.chapterCount
+                ? _goToChapter(widget.chapter + 1)
+                : null,
+          ),
+          IconButton(
+            tooltip: loc.t('selectChapter'),
+            icon: const Icon(Icons.grid_view),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChaptersScreen(
+                    settings: settings, bookId: widget.bookId),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: FutureBuilder<List<String>>(
+        future: _chapterFuture,
+        builder: (context, snap) {
+          if (!snap.hasData) {
+            return Center(
+                child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 12),
+                Text(loc.t('loadingBible')),
+              ],
+            ));
+          }
+          final verses = snap.data!;
+          return ListView.builder(
+            padding: const EdgeInsets.only(bottom: 80),
+            itemCount: verses.length + 2,
+            itemBuilder: (context, i) {
+              if (i == 0) {
+                return _header(context, loc, lang, book, photo, photoKey);
+              }
+              if (i == verses.length + 1) {
+                return _footer(context, loc, lang, book, conclusion);
+              }
+              final vIndex = i - 1;
+              return _verseTile(context, loc, lang, vIndex, verses[vIndex]);
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, AppLocalizations loc,
+      AppLanguage lang, BibleBook book, String? photo, String photoKey) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${book.nameIn(lang)} — ${loc.t('chapter')} ${widget.chapter}',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge),
+              if (photo != null) ...[
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(photo, fit: BoxFit.cover, height: 150,
+                      width: double.infinity),
+                ),
+                const SizedBox(height: 4),
+                Text(loc.t('chapterPhoto'),
+                    style: Theme.of(context).textTheme.bodySmall),
+              ],
+              const SizedBox(height: 6),
+              Text(loc.t('tapVerseHint'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _footer(BuildContext context, AppLocalizations loc, AppLanguage lang,
+      BibleBook book, Trilingual? conclusion) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        children: [
+          if (conclusion != null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Icon(Icons.summarize,
+                          color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: 8),
+                      Text(loc.t('chapterConclusion'),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold)),
+                    ]),
+                    const SizedBox(height: 6),
+                    Text(conclusion.inLang(lang),
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(height: 1.45)),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+          if (widget.chapter < book.chapterCount)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.chevron_right),
+                label: Text('${loc.t('nextChapter')} (${widget.chapter + 1})'),
+                onPressed: _goToChapter(widget.chapter + 1),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _verseTile(BuildContext context, AppLocalizations loc,
+      AppLanguage lang, int vIndex, String text) {
+    final ref = VerseRef(widget.bookId, widget.chapter, vIndex + 1);
+    final key = ref.key;
+    final style = settings.verseStyles[key];
+    final hl = settings.highlights[key];
+    final font =
+        (style != null && style.fontIndex >= 0 && style.fontIndex < verseFonts.length)
+            ? verseFonts[style.fontIndex]
+            : null;
+    final vColor = style?.color;
+    final isPlaying = _playingVerse == vIndex;
+
+    return GestureDetector(
+      onTap: () => _showVerseSheet(context, loc, lang, ref, text),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: isPlaying
+              ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.7)
+              : hl != null
+                  ? Color(hl).withValues(alpha: 0.4)
+                  : null,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: '${vIndex + 1} ',
+                style: TextStyle(
+                  fontSize: settings.fontSize * 0.68,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                  fontFamily: font?.family,
+                  fontFamilyFallback: font?.fallback,
+                ),
+              ),
+              TextSpan(
+                text: text,
+                style: TextStyle(
+                  fontSize: settings.fontSize,
+                  height: 1.5,
+                  color: vColor != null
+                      ? Color(vColor)
+                      : Theme.of(context).colorScheme.onSurface,
+                  fontFamily: font?.family,
+                  fontFamilyFallback: font?.fallback,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showVerseSheet(BuildContext context, AppLocalizations loc,
+      AppLanguage lang, VerseRef ref, String text) {
+    final key = ref.key;
+    final repo = BibleRepository.instance;
+    final note = ContentRepository.instance.verseNote(key);
+    final audio = AudioBibleService.instance;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (sheetContext) {
+        final sheetLoc = LocalizationScope.of(sheetContext);
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            final style = settings.verseStyles[key];
+            return Padding(
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              repo.displayRef(lang, ref),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close),
+                            onPressed: () => Navigator.pop(sheetContext),
+                          ),
+                        ],
+                      ),
+                      Text(text,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(height: 1.45)),
+                      if (note != null) ...[
+                        const SizedBox(height: 10),
+                        Card(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .secondaryContainer
+                              .withValues(alpha: 0.6),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(children: [
+                                  Icon(Icons.lightbulb,
+                                      size: 18,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                      '${sheetLoc.t('verseNote')} — ${sheetLoc.t('todaySituation')}',
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold)),
+                                ]),
+                                const SizedBox(height: 4),
+                                Text(note.inLang(lang),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(height: 1.4)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _actionChip(sheetLoc.t('playVerse'), Icons.play_arrow,
+                              () {
+                            audio.setLanguage(lang).then((ok) {
+                              if (!ok && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(
+                                            sheetLoc.t('voiceNotAvailable'))));
+                              }
+                              audio.speak(
+                                  '${ref.verse}. $text');
+                            });
+                          }),
+                          _actionChip(sheetLoc.t('copyVerse'), Icons.copy, () {
+                            Clipboard.setData(ClipboardData(
+                                text:
+                                    '${repo.displayRef(lang, ref)} — $text'));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(sheetLoc.t('copied'))));
+                          }),
+                          _actionChip(
+                              settings.isBookmarked(key)
+                                  ? sheetLoc.t('removeBookmark')
+                                  : sheetLoc.t('bookmark'),
+                              settings.isBookmarked(key)
+                                  ? Icons.bookmark_remove
+                                  : Icons.bookmark_add,
+                              () {
+                            settings.toggleBookmark(key);
+                            setSheetState(() {});
+                          }),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(sheetLoc.t('selectFont'),
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: List.generate(verseFonts.length, (i) {
+                          final f = verseFonts[i];
+                          final selected = style?.fontIndex == i;
+                          return ChoiceChip(
+                            label: Text('Aa ${sheetLoc.t(f.nameKey)}',
+                                style: TextStyle(
+                                    fontFamily: f.family,
+                                    fontFamilyFallback: f.fallback)),
+                            selected: selected,
+                            onSelected: (_) {
+                              settings.setVerseFont(key, i);
+                              setSheetState(() {});
+                            },
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(sheetLoc.t('color'),
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final c in verseColors)
+                            GestureDetector(
+                              onTap: () {
+                                settings.setVerseColor(key, c);
+                                settings.setHighlight(key, c);
+                                setSheetState(() {});
+                              },
+                              child: CircleAvatar(
+                                radius: 14,
+                                backgroundColor: Color(c),
+                                child: style?.color == c
+                                    ? const Icon(Icons.check,
+                                        size: 16, color: Colors.black54)
+                                    : null,
+                              ),
+                            ),
+                          ActionChip(
+                            label: Text(sheetLoc.t('clearVerseStyle')),
+                            onPressed: () {
+                              settings.clearVerseStyle(key);
+                              settings.setHighlight(key, null);
+                              setSheetState(() {});
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _actionChip(String label, IconData icon, VoidCallback onTap) {
+    return ActionChip(
+      avatar: Icon(icon, size: 18),
+      label: Text(label),
+      onPressed: onTap,
+    );
+  }
+
+  void Function()? _goToChapter(int ch) {
+    return () {
+      settings.setLastRead(widget.bookId, ch);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ReaderScreen(
+              settings: settings, bookId: widget.bookId, chapter: ch),
+        ),
+      );
+    };
+  }
+
+  Future<void> _togglePlayChapter(AppLanguage lang) async {
+    final audio = AudioBibleService.instance;
+    if (audio.speaking) {
+      await audio.stop();
+      setState(() => _playingVerse = -1);
+      return;
+    }
+    final ok = await audio.setLanguage(lang);
+    final loc = LocalizationScope.of(context);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(loc.t('voiceNotAvailable'))));
+    }
+    final verses =
+        await BibleRepository.instance.chapter(lang, widget.bookId, widget.chapter);
+    await audio.speakVerses(verses, onVerse: (i) {
+      if (mounted) setState(() => _playingVerse = i);
+    });
+  }
+}

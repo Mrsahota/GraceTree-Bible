@@ -1,0 +1,328 @@
+import 'package:flutter/material.dart';
+
+import '../audio/audio_bible.dart';
+import '../data/bible_repository.dart';
+import '../data/content_repository.dart';
+import '../l10n/app_localizations.dart';
+import '../models/bible.dart';
+import '../state/app_settings.dart';
+import '../themes/app_theme.dart';
+import '../widgets/tree_art.dart';
+import 'about_screen.dart';
+import 'audio_screen.dart';
+import 'books_screen.dart';
+import 'daily_verse_screen.dart';
+import 'reader_screen.dart';
+import 'settings_screen.dart';
+import 'themes_screen.dart';
+import 'topics_screen.dart';
+
+/// First page of the app: the grace tree, daily verse, continue reading and
+/// the main menu — all in the selected language, on the selected wallpaper.
+class HomeScreen extends StatefulWidget {
+  final AppSettings settings;
+
+  const HomeScreen({super.key, required this.settings});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  Future<String?>? _dailyText;
+  Future<String?>? _continueText;
+  AppLanguage? _loadedFor;
+
+  AppSettings get settings => widget.settings;
+
+  void _loadTexts(AppLanguage lang) {
+    if (_loadedFor == lang && _dailyText != null) return;
+    _loadedFor = lang;
+    final repo = BibleRepository.instance;
+    final daily = ContentRepository.instance.dailyFor(DateTime.now());
+    _dailyText = repo.verse(lang, daily.book, daily.chapter, daily.verse);
+    final last = repo.book(settings.lastBook);
+    _continueText = repo
+        .chapter(lang, settings.lastBook, settings.lastChapter)
+        .then((verses) => verses.isNotEmpty ? verses.first : null);
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTexts(settings.language);
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.settings.language != settings.language) {
+      _loadTexts(settings.language);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = LocalizationScope.of(context);
+    final lang = settings.language;
+    _loadTexts(lang); // memoized; safe to call during build
+    final wp = wallpaperById(settings.wallpaperId);
+    final daily = ContentRepository.instance.dailyFor(DateTime.now());
+    final repo = BibleRepository.instance;
+    final lastBook = repo.book(settings.lastBook);
+
+    return Scaffold(
+      body: WallpaperBackground(
+        wallpaper: wp,
+        child: SafeArea(
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Row(
+                    children: [
+                      const TreeLogo(size: 52),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              loc.t('appName'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(fontSize: 22),
+                            ),
+                            Text(
+                              loc.t('tagline'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuButton<AppLanguage>(
+                        tooltip: loc.t('selectLanguage'),
+                        onSelected: (l) {
+                          settings.setLanguage(l);
+                          AudioBibleService.instance.setLanguage(l);
+                        },
+                        itemBuilder: (context) => AppLanguage.values
+                            .map((l) => PopupMenuItem(
+                                  value: l,
+                                  child: Text(
+                                      '${l.nativeName} (${l.englishName})'),
+                                ))
+                            .toList(),
+                        child: Chip(
+                          avatar: const Icon(Icons.language, size: 18),
+                          label: Text(lang.nativeName),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // big tree hero
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 210,
+                  child: CustomPaint(
+                      painter: GraceTreePainter(wp, treeScale: 1.25)),
+                ),
+              ),
+              // daily verse card
+              SliverToBoxAdapter(
+                child: _card(
+                  context,
+                  child: InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => DailyVerseScreen(settings: settings)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Icon(Icons.wb_sunny,
+                                color: Theme.of(context).colorScheme.primary),
+                            const SizedBox(width: 8),
+                            Text(loc.t('dailyVerseOf'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                        fontWeight: FontWeight.bold)),
+                          ]),
+                          const SizedBox(height: 6),
+                          FutureBuilder<String?>(
+                            future: _dailyText,
+                            builder: (context, snap) => Text(
+                              snap.data ?? '…',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyLarge
+                                  ?.copyWith(height: 1.4),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            repo.displayRef(lang, daily),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // continue reading
+              SliverToBoxAdapter(
+                child: _card(
+                  context,
+                  child: ListTile(
+                    leading: const Icon(Icons.history),
+                    title: Text(loc.t('continueReading')),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${lastBook.nameIn(lang)} ${settings.lastChapter}'),
+                        FutureBuilder<String?>(
+                          future: _continueText,
+                          builder: (context, snap) => Text(
+                            snap.data ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ReaderScreen(
+                          settings: settings,
+                          bookId: settings.lastBook,
+                          chapter: settings.lastChapter,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // menu grid
+              SliverPadding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 0.95,
+                  ),
+                  delegate: SliverChildListDelegate([
+                    _menuItem(context, Icons.menu_book, loc.t('readBible'),
+                        () => BooksScreen(settings: settings)),
+                    _menuItem(context, Icons.wb_sunny, loc.t('dailyVerse'),
+                        () => DailyVerseScreen(settings: settings)),
+                    _menuItem(context, Icons.topic, loc.t('topics'),
+                        () => TopicsScreen(settings: settings)),
+                    _menuItem(context, Icons.headphones, loc.t('audioBible'),
+                        () => AudioScreen(settings: settings)),
+                    _menuItem(context, Icons.palette,
+                        loc.t('themesAndWallpapers'),
+                        () => ThemesScreen(settings: settings)),
+                    _menuItem(context, Icons.settings, loc.t('settings'),
+                        () => SettingsScreen(settings: settings)),
+                  ]),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.wifi_off, size: 16),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(loc.t('offlineNote'),
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall),
+                      ),
+                      const SizedBox(width: 12),
+                      InkWell(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => AboutScreen(settings: settings)),
+                        ),
+                        child: Text(loc.t('about'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.primary)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, {required Widget child}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      child: Card(child: child),
+    );
+  }
+
+  Widget _menuItem(BuildContext context, IconData icon, String label,
+      Widget Function() page) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => Navigator.push(
+            context, MaterialPageRoute(builder: (_) => page())),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 34,
+                color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

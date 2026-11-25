@@ -1,0 +1,577 @@
+{
+ "appName": {
+  "en": "Grace Tree Bible",
+  "hi": "Gरचे Tरेे Bिब्ले",
+  "pa": "Gਰਚੇ Tਰੇੇ Bਿਬਲੇ"
+ },
+ "tagline": {
+  "en": "One Bible in English, Hindi and Punjabi — fully aaflaain",
+  "hi": "अनंग्रेंज़ी, हिनंदी और पंजाबी मेिन एक बािबिल — पूरी तरह आफ़्लािन",
+  "pa": "ਇਙਲਿਸ਼, ਹਿਨੰਦੀ ਅਤੇ ਪੰਜਾਬੀ ਵਿਛ ਇਕ ਬਾਈਬਲ — ਪੂਰਿ ਤਰਾਹੰ ਆਫਲਾਿਨ"
+ },
+ "home": {
+  "en": "Home",
+  "hi": "होम",
+  "pa": "ਘਰ"
+ },
+ "readBible": {
+  "en": "Read Bible",
+  "hi": "बािबिल पढ़्ना",
+  "pa": "ਬਾਈਬਲ ਪਢੋ"
+ },
+ "books": {
+  "en": "Books",
+  "hi": "पुस्तकेन",
+  "pa": "ਪੁਸਤਕਨ"
+ },
+ "oldTestament": {
+  "en": "Old Testament",
+  "hi": "पुरान नियम",
+  "pa": "ਪੁਰਾਨ ਨਿਯਮ"
+ },
+ "newTestament": {
+  "en": "New Testament",
+  "hi": "नया नियम",
+  "pa": "ਨਵਾ ਨਿਯਮ"
+ },
+ "gridView": {
+  "en": "Grid",
+  "hi": "गृद",
+  "pa": "ਗਰਿਦ"
+ },
+ "listView": {
+  "en": "List",
+  "hi": "सूची",
+  "pa": "ਲਿਸਤ"
+ },
+ "search": {
+  "en": "Search",
+  "hi": "खोज",
+  "pa": "ਖੋਜ"
+ },
+ "chapter": {
+  "en": "Chapter",
+  "hi": "अध्याय",
+  "pa": "ਛਪਤੇਰ"
+ },
+ "chapters": {
+  "en": "Chapters",
+  "hi": "अध्याय",
+  "pa": "ਛਪਤੇਰਨ"
+ },
+ "verse": {
+  "en": "Verse",
+  "hi": "पद",
+  "pa": "ਆਿਤ"
+ },
+ "verses": {
+  "en": "Verses",
+  "hi": "पदेन",
+  "pa": "ਆਿਤਨ"
+ },
+ "book": {
+  "en": "Book",
+  "hi": "पुस्तक",
+  "pa": "ਪੁਸਤਕ"
+ },
+ "selectBook": {
+  "en": "Select book",
+  "hi": "पुस्तक चुनेन",
+  "pa": "ਪੁਸਤਕ ਛੁਨੋ"
+ },
+ "selectChapter": {
+  "en": "Select chapter",
+  "hi": "अध्याय चुनेन",
+  "pa": "ਛਪਤੇਰ ਛੁਨੋ"
+ },
+ "dailyVerse": {
+  "en": "Daily Verse",
+  "hi": "आज क पद",
+  "pa": "ਰੋਗ਼ਨ ਆਿਤ"
+ },
+ "dailyVerseOf": {
+  "en": "Verse of the day",
+  "hi": "आज क पद",
+  "pa": "ਆਜ ਦਿ ਆਿਤ"
+ },
+ "topics": {
+  "en": "Study Topics",
+  "hi": "स्तदि के विशय",
+  "pa": "ਪਢੈ ਦੇ ਵਿਸ਼ਯ"
+ },
+ "audioBible": {
+  "en": "Audio Bible",
+  "hi": "ओदिो बािबिल",
+  "pa": "ਆਦਿੋ ਬਾਈਬਲ"
+ },
+ "themes": {
+  "en": "Themes",
+  "hi": "थेेम",
+  "pa": "ਥੇੇਮ"
+ },
+ "wallpapers": {
+  "en": "Wallpapers",
+  "hi": "वाल्पेपर",
+  "pa": "ਵਾਲਪੇਪਰ"
+ },
+ "themesAndWallpapers": {
+  "en": "Themes & Wallpapers",
+  "hi": "थेेम और वाल्पेपर",
+  "pa": "ਥੇੇਮ ਅਤੇ ਵਾਲਪੇਪਰ"
+ },
+ "settings": {
+  "en": "Settings",
+  "hi": "सेतिङ्स",
+  "pa": "ਸੇਟਿਙਸ"
+ },
+ "about": {
+  "en": "About",
+  "hi": "के बारे मेिन",
+  "pa": "ਬਰੇ ਵਿਛ"
+ },
+ "continueReading": {
+  "en": "Continue reading",
+  "hi": "पध्ना जारी रखेन",
+  "pa": "ਪਧਨ ਜਾਰਿ ਰਕਖੋ"
+ },
+ "chapterConclusion": {
+  "en": "Chapter conclusion",
+  "hi": "अध्याय क निश्कर्श",
+  "pa": "ਛਪਤੇਰ ਦ ਨਿਸ਼ਕਰਸ਼"
+ },
+ "studyNote": {
+  "en": "Study note",
+  "hi": "स्तदि क नोत",
+  "pa": "ਪਢੈ ਦ ਨੋਟ"
+ },
+ "verseNote": {
+  "en": "Verse note",
+  "hi": "पद क नोत",
+  "pa": "ਆਿਤ ਦ ਨੋਟ"
+ },
+ "todaySituation": {
+  "en": "For today's situations",
+  "hi": "आज कि स्थितियोन के लिये",
+  "pa": "ਆਜ ਦਿ ਹਾਲਾਤ ਲਾਗਿ"
+ },
+ "chapterPhoto": {
+  "en": "Chapter photo",
+  "hi": "अध्याय कि तस्वेेर",
+  "pa": "ਛਪਤੇਰ ਦਿ ਤਸਵੇੇਰ"
+ },
+ "selectFont": {
+  "en": "Choose verse font",
+  "hi": "पद क फ़ोन्त चुनेन",
+  "pa": "ਆਿਤ ਦ ਫੋਨਤ ਛੁਨੋ"
+ },
+ "fontSize": {
+  "en": "Text size",
+  "hi": "तेक्स्त क सैज़",
+  "pa": "ਤੇxਤ ਦ ਸਿਗ਼ੇ"
+ },
+ "highlight": {
+  "en": "Highlight",
+  "hi": "हािलाित",
+  "pa": "ਹਾਿਲਾਿਤ"
+ },
+ "highlightColor": {
+  "en": "Highlight color",
+  "hi": "हािलाित क रङ",
+  "pa": "ਹਾਿਲਾਿਤ ਦ ਰਙ"
+ },
+ "clearHighlight": {
+  "en": "Clear highlight",
+  "hi": "हािलाित हतायेन",
+  "pa": "ਹਾਿਲਾਿਤ ਹਟੋ"
+ },
+ "copyVerse": {
+  "en": "Copy verse",
+  "hi": "पद चोप्य करेन",
+  "pa": "ਆਿਤ ਚੋਪਯ ਕਰੋ"
+ },
+ "copied": {
+  "en": "Copied!",
+  "hi": "चोप्य हो गया!",
+  "pa": "ਚੋਪਯ ਹੋ ਗਯ!"
+ },
+ "bookmark": {
+  "en": "Bookmark",
+  "hi": "बुकमार्क",
+  "pa": "ਬੁਕਮਾਰਕ"
+ },
+ "removeBookmark": {
+  "en": "Remove bookmark",
+  "hi": "बुकमार्क हतायेन",
+  "pa": "ਬੁਕਮਾਰਕ ਹਟੋ"
+ },
+ "play": {
+  "en": "Play",
+  "hi": "चलायेन",
+  "pa": "ਛਲੋ"
+ },
+ "pause": {
+  "en": "Pause",
+  "hi": "पौज़ करेन",
+  "pa": "ਰੋਕੋ"
+ },
+ "stop": {
+  "en": "Stop",
+  "hi": "बन्द करेन",
+  "pa": "ਬਨਦ ਕਰੋ"
+ },
+ "playing": {
+  "en": "Playing…",
+  "hi": "चल रह है…",
+  "pa": "ਸੁਨ ਰਹੇ ਹਾਨ…"
+ },
+ "next": {
+  "en": "Next",
+  "hi": "अग्ला",
+  "pa": "ਅਗਲ"
+ },
+ "previous": {
+  "en": "Previous",
+  "hi": "पिछ्ला",
+  "pa": "ਪਿਛਹਲ"
+ },
+ "nextChapter": {
+  "en": "Next chapter",
+  "hi": "अग्ला अध्याय",
+  "pa": "ਅਗਲਿ ਛਪਤੇਰ"
+ },
+ "previousChapter": {
+  "en": "Previous chapter",
+  "hi": "पिछ्ला अध्याय",
+  "pa": "ਪਿਛਹਲਿ ਛਪਤੇਰ"
+ },
+ "playChapter": {
+  "en": "Play this chapter",
+  "hi": "ये अध्याय सुनायेन",
+  "pa": "ਏਹ ਛਪਤੇਰ ਸੁਨੋ"
+ },
+ "playVerse": {
+  "en": "Play this verse",
+  "hi": "ये पद सुनायेन",
+  "pa": "ਏਹ ਆਿਤ ਸੁਨੋ"
+ },
+ "speechRate": {
+  "en": "Speech rate",
+  "hi": "बोल्ने कि गति",
+  "pa": "ਬੋਲਨ ਦਿ ਗਤਿ"
+ },
+ "language": {
+  "en": "Language",
+  "hi": "भाश",
+  "pa": "ਭਾਸ਼"
+ },
+ "selectLanguage": {
+  "en": "Choose language",
+  "hi": "भाश चुनेन",
+  "pa": "ਭਾਸ਼ ਛੁਨੋ"
+ },
+ "bibleVersion": {
+  "en": "Bible version",
+  "hi": "बािबिल क सन्स्करन",
+  "pa": "ਬਾਈਬਲ ਦ ਸਨਸਕਰਨ"
+ },
+ "appearance": {
+  "en": "Appearance",
+  "hi": "दिखावत",
+  "pa": "ਰੂਪ"
+ },
+ "theme": {
+  "en": "Theme",
+  "hi": "थेेम",
+  "pa": "ਥੇੇਮ"
+ },
+ "wallpaper": {
+  "en": "Wallpaper",
+  "hi": "वाल्पेपर",
+  "pa": "ਵਾਲਪੇਪਰ"
+ },
+ "resetAll": {
+  "en": "Reset everything",
+  "hi": "सब रेसेत करेन",
+  "pa": "ਸਬ ਕੁਛ ਰੇਸੇਤ ਕਰੋ"
+ },
+ "clearMarks": {
+  "en": "Clear highlights & styles",
+  "hi": "हािलाित और स्त्य्ले हतायेन",
+  "pa": "ਸਬ ਨਿਸ਼ਾਨ ਅਤੇ ਸਤਯਲੇ ਹਟੋ"
+ },
+ "color": {
+  "en": "Color",
+  "hi": "रङ",
+  "pa": "ਰਙ"
+ },
+ "font": {
+  "en": "Font",
+  "hi": "फ़ोन्त",
+  "pa": "ਫੋਨਤ"
+ },
+ "reset": {
+  "en": "Reset",
+  "hi": "रेसेत",
+  "pa": "ਰੇਸੇਤ"
+ },
+ "done": {
+  "en": "Done",
+  "hi": "हो गया",
+  "pa": "ਹੋ ਗਯ"
+ },
+ "close": {
+  "en": "Close",
+  "hi": "बन्द करेन",
+  "pa": "ਬਨਦ ਕਰੋ"
+ },
+ "back": {
+  "en": "Back",
+  "hi": "वापस",
+  "pa": "ਵਾਪਿਸ"
+ },
+ "ok": {
+  "en": "OK",
+  "hi": "थिक है",
+  "pa": "ਥਿਕ ਹੈ"
+ },
+ "cancel": {
+  "en": "Cancel",
+  "hi": "रड़ करेन",
+  "pa": "ਰਡ ਕਰੋ"
+ },
+ "apply": {
+  "en": "Apply",
+  "hi": "लगायेन",
+  "pa": "ਲਗਾੋ"
+ },
+ "select": {
+  "en": "Select",
+  "hi": "चुनेन",
+  "pa": "ਛੁਨੋ"
+ },
+ "share": {
+  "en": "Share",
+  "hi": "शेयर करेन",
+  "pa": "ਸ਼ੇਯਰ ਕਰੋ"
+ },
+ "save": {
+  "en": "Save",
+  "hi": "सेव करेन",
+  "pa": "ਸੇਵ ਕਰੋ"
+ },
+ "readInContext": {
+  "en": "Read in context",
+  "hi": "सन्दर्भ मेिन पढ़ेन",
+  "pa": "ਸਨਦਰਭ ਵਿਛ ਪਢੋ"
+ },
+ "noVerse": {
+  "en": "No verse found",
+  "hi": "कोि पद नहि मिल",
+  "pa": "ਕੋਿ ਆਿਤ ਨਹਿ ਮਿਲਿ"
+ },
+ "voiceNotAvailable": {
+  "en": "Voice for this language is not available on this divaais",
+  "hi": "इस भाश कि आवाज़ इस दिवािस पर उप्लब्ध नहि",
+  "pa": "ਇਸ ਭਾਸ਼ ਦਿ ਆਵਾਗ਼ ਇਸ ਦਿਵਾਿਸ ਤੇ ਉਪਲਬਧ ਨਹਿ"
+ },
+ "offlineNote": {
+  "en": "This app works fully aaflaain — no internet needed",
+  "hi": "ये अप्प पूरी तरह आफ़्लािन काम कर्त है — इन्तेर्नेत कि ज़रूरत नहि",
+  "pa": "ਏਹ ਅੱਪਪ ਪੂਰਿ ਤਰਾਹੰ ਆਫਲਾਿਨ ਕਾਮ ਕਰਦ ਹੈ — ਇਨਤੇਰਨੇਤ ਦਿ ਗ਼ਰੂਰਤ ਨਹਿ"
+ },
+ "credits": {
+  "en": "Credits & licenses",
+  "hi": "च्रेदित और लािसन्स",
+  "pa": "ਚਰੇਦਿਤ ਅਤੇ ਲਾਿਸਨਸ"
+ },
+ "license": {
+  "en": "License",
+  "hi": "लािसन्स",
+  "pa": "ਲਾਿਸਨਸ"
+ },
+ "publicDomain": {
+  "en": "Public Domain",
+  "hi": "पब्लिक दोमिने",
+  "pa": "ਪਬਲਿਕ ਦੋਮਿਨੇ"
+ },
+ "version": {
+  "en": "Version",
+  "hi": "सन्स्करन",
+  "pa": "ਸਨਸਕਰਨ"
+ },
+ "notes": {
+  "en": "Notes",
+  "hi": "नोत",
+  "pa": "ਨੋਟ"
+ },
+ "highlights": {
+  "en": "Highlights",
+  "hi": "हािलाित",
+  "pa": "ਹਾਿਲਾਿਤਨ"
+ },
+ "bookmarks": {
+  "en": "Bookmarks",
+  "hi": "बुकमार्क",
+  "pa": "ਬੁਕਮਾਰਕਨ"
+ },
+ "emptyBookmarks": {
+  "en": "No bookmarks yet",
+  "hi": "अभि कोि बुकमार्क नहि",
+  "pa": "ਹੁN ਤਕ ਕੋਿ ਬੁਕਮਾਰਕ ਨਹਿ"
+ },
+ "tapVerseHint": {
+  "en": "Tap a verse for note, color, font & audio",
+  "hi": "किसि भि पद पर तप करेन — नोत, रङ, फ़ोन्त, ओदिो",
+  "pa": "ਕਿਸਿ ਵਿ ਆਿਤ ਤੇ ਤਪ ਕਰੋ — ਨੋਟ, ਰਙ, ਫੋਨਤ, ਆਦਿੋ"
+ },
+ "noNote": {
+  "en": "No note for this verse yet",
+  "hi": "इस पद क कोि नोत नहि",
+  "pa": "ਇਸ ਆਿਤ ਦ ਕੋਿ ਨੋਟ ਨਹਿ"
+ },
+ "allBooks": {
+  "en": "All books",
+  "hi": "सारी पुस्तकेन",
+  "pa": "ਸਾਰਿਾ ਪੁਸਤਕਨ"
+ },
+ "goTo": {
+  "en": "Go to",
+  "hi": "यहान जायेन",
+  "pa": "ਜੋ"
+ },
+ "clearVerseStyle": {
+  "en": "Clear verse font & color",
+  "hi": "इस पद क फ़ोन्त और रङ हतायेन",
+  "pa": "ਇਸ ਆਿਤ ਦ ਫੋਨਤ ਅਤੇ ਰਙ ਹਟੋ"
+ },
+ "loadingBible": {
+  "en": "Loading the Bible…",
+  "hi": "बािबिल लोद हो रहि है…",
+  "pa": "ਬਾਈਬਲ ਲੋਦ ਹੋ ਰਹਿ ਹੈ…"
+ },
+ "themeGrace": {
+  "en": "Grace (light)",
+  "hi": "ग्रेस (रोश्नी)",
+  "pa": "ਗਰਚੇ (ਉਜਲਾ)"
+ },
+ "themeForest": {
+  "en": "Forest (dark)",
+  "hi": "जङल (अन्धेर)",
+  "pa": "ਜਙਲ (ਹਨੇਰ)"
+ },
+ "themeSunrise": {
+  "en": "Sunrise",
+  "hi": "सवेर",
+  "pa": "ਸਵੇਰ"
+ },
+ "themeSunset": {
+  "en": "Sunset",
+  "hi": "शाम",
+  "pa": "ਸ਼ਾਮ"
+ },
+ "themeOcean": {
+  "en": "Ocean",
+  "hi": "समुन्दर",
+  "pa": "ਸਮੁਨਦਰ"
+ },
+ "themeNight": {
+  "en": "Night",
+  "hi": "रात",
+  "pa": "ਰਾਤ"
+ },
+ "themeSepia": {
+  "en": "Sepia",
+  "hi": "सेपिया",
+  "pa": "ਭੁਰ"
+ },
+ "themeRoyal": {
+  "en": "Royal",
+  "hi": "शाही",
+  "pa": "ਸ਼ਹਿ"
+ },
+ "wpOrchard": {
+  "en": "Orchard",
+  "hi": "बाग",
+  "pa": "ਬਾਗ"
+ },
+ "wpStars": {
+  "en": "Stars",
+  "hi": "सितरे",
+  "pa": "ਤਰੇ"
+ },
+ "wpHills": {
+  "en": "Hills",
+  "hi": "पहादियान",
+  "pa": "ਪਹਾਨ"
+ },
+ "wpRiver": {
+  "en": "River",
+  "hi": "नदी",
+  "pa": "ਦਰਯਾ"
+ },
+ "wpDesert": {
+  "en": "Desert",
+  "hi": "रेगिस्तान",
+  "pa": "ਰੇਗਿਸਤਾਨ"
+ },
+ "wpSnow": {
+  "en": "Snow",
+  "hi": "बर्फ़",
+  "pa": "ਬਰਫ"
+ },
+ "wpSunset": {
+  "en": "Sunset glow",
+  "hi": "शाम कि रोश्नी",
+  "pa": "ਸ਼ਾਮ ਦ ਨਗ਼ਰ"
+ },
+ "wpPlain": {
+  "en": "Plain",
+  "hi": "सादा",
+  "pa": "ਸਾਦ"
+ },
+ "fontSerif": {
+  "en": "Serif",
+  "hi": "सेरिफ़",
+  "pa": "ਸੇਰਿਫ"
+ },
+ "fontDisplay": {
+  "en": "Display",
+  "hi": "दिस्प्लय",
+  "pa": "ਦਿਸਪਲਯ"
+ },
+ "fontSans": {
+  "en": "Sans",
+  "hi": "सन्स",
+  "pa": "ਸਨਸ"
+ },
+ "fontMono": {
+  "en": "Mono",
+  "hi": "मोनो",
+  "pa": "ਮੋਨੋ"
+ },
+ "fontHand": {
+  "en": "Handwriting",
+  "hi": "हस्तलिखित",
+  "pa": "ਹਾਥ ਦਿ ਲਿਖੈ"
+ },
+ "fontDevSerif": {
+  "en": "Devanagari Serif",
+  "hi": "देवनगरी सेरिफ़",
+  "pa": "ਦੇਵਨਗਰਿ ਸੇਰਿਫ"
+ },
+ "fontDevSans": {
+  "en": "Devanagari Sans",
+  "hi": "देवनगरी सन्स",
+  "pa": "ਦੇਵਨਗਰਿ ਸਨਸ"
+ },
+ "fontGurSerif": {
+  "en": "Gurmukhi Serif",
+  "hi": "गुर्मुखी सेरिफ़",
+  "pa": "ਗੁਰਮੁਖਿ ਸੇਰਿਫ"
+ },
+ "fontGurSans": {
+  "en": "Gurmukhi Sans",
+  "hi": "गुर्मुखी सन्स",
+  "pa": "ਗੁਰਮੁਖਿ ਸਨਸ"
+ }
+}

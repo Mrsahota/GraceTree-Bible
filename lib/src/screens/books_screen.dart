@@ -1,0 +1,212 @@
+import 'package:flutter/material.dart';
+
+import '../data/bible_repository.dart';
+import '../l10n/app_localizations.dart';
+import '../models/bible.dart';
+import '../state/app_settings.dart';
+import 'chapters_screen.dart';
+
+/// Book picker: grid of book abbreviations OR list of full book names,
+/// with search and Old/New Testament sections — in the current language.
+class BooksScreen extends StatefulWidget {
+  final AppSettings settings;
+
+  const BooksScreen({super.key, required this.settings});
+
+  @override
+  State<BooksScreen> createState() => _BooksScreenState();
+}
+
+class _BooksScreenState extends State<BooksScreen> {
+  bool _grid = true;
+  String _query = '';
+  int _tab = 0; // 0 = OT, 1 = NT
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = LocalizationScope.of(context);
+    final lang = widget.settings.language;
+    final books = BibleRepository.instance.books
+        .where((b) => b.testament == (_tab == 0 ? 'OT' : 'NT'))
+        .where((b) {
+          if (_query.isEmpty) return true;
+          final q = _query.toLowerCase();
+          return b.nameIn(lang).toLowerCase().contains(q) ||
+              b.abbrIn(lang).toLowerCase().contains(q) ||
+              b.nameIn(AppLanguage.en).toLowerCase().contains(q);
+        })
+        .toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(loc.t('books')),
+        actions: [
+          IconButton(
+            tooltip: loc.t('search'),
+            icon: const Icon(Icons.search),
+            onPressed: () async {
+              final q = await showSearch<String>(
+                context: context,
+                delegate: _BookSearchDelegate(widget.settings),
+              );
+              if (q != null) setState(() => _query = q);
+            },
+          ),
+          IconButton(
+            tooltip: _grid ? loc.t('listView') : loc.t('gridView'),
+            icon: Icon(_grid ? Icons.view_list : Icons.grid_view),
+            onPressed: () => setState(() => _grid = !_grid),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: SegmentedButton<int>(
+              segments: [
+                ButtonSegment(value: 0, label: Text(loc.t('oldTestament'))),
+                ButtonSegment(value: 1, label: Text(loc.t('newTestament'))),
+              ],
+              selected: {_tab},
+              onSelectionChanged: (s) => setState(() => _tab = s.first),
+            ),
+          ),
+          if (_query.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Chip(
+                label: Text('"$_query"'),
+                onDeleted: () => setState(() => _query = ''),
+              ),
+            ),
+          Expanded(
+            child: _grid ? _buildGrid(context, books, lang) : _buildList(context, books, lang),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGrid(
+      BuildContext context, List<BibleBook> books, AppLanguage lang) {
+    return GridView.builder(
+      padding: const EdgeInsets.all(10),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+      ),
+      itemCount: books.length,
+      itemBuilder: (context, i) {
+        final b = books[i];
+        return Card(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChaptersScreen(
+                    settings: widget.settings, bookId: b.id),
+              ),
+            ),
+            child: Center(
+              child: Text(
+                b.abbrIn(lang),
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildList(
+      BuildContext context, List<BibleBook> books, AppLanguage lang) {
+    return ListView.builder(
+      itemCount: books.length,
+      itemBuilder: (context, i) {
+        final b = books[i];
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: ListTile(
+            leading: CircleAvatar(
+              child: Text(b.abbrIn(lang),
+                  style: const TextStyle(fontSize: 11)),
+            ),
+            title: Text(b.nameIn(lang)),
+            subtitle: Text('${b.chapterCount} ${LocalizationScope.of(context).t('chapters')}'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChaptersScreen(
+                    settings: widget.settings, bookId: b.id),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _BookSearchDelegate extends SearchDelegate<String> {
+  final AppSettings settings;
+
+  _BookSearchDelegate(this.settings);
+
+  @override
+  List<Widget> buildActions(BuildContext context) => [
+        IconButton(
+            icon: const Icon(Icons.clear), onPressed: () => query = '')
+      ];
+
+  @override
+  Widget buildLeading(BuildContext context) => IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => close(context, ''),
+      );
+
+  @override
+  Widget buildResults(BuildContext context) => _results(context);
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _results(context);
+
+  Widget _results(BuildContext context) {
+    final lang = settings.language;
+    final q = query.toLowerCase();
+    final books = BibleRepository.instance.books.where((b) {
+      if (q.isEmpty) return true;
+      return b.nameIn(lang).toLowerCase().contains(q) ||
+          b.abbrIn(lang).toLowerCase().contains(q) ||
+          b.nameIn(AppLanguage.en).toLowerCase().contains(q);
+    }).toList();
+    return ListView.builder(
+      itemCount: books.length,
+      itemBuilder: (context, i) {
+        final b = books[i];
+        return ListTile(
+          leading: CircleAvatar(child: Text(b.abbrIn(lang))),
+          title: Text(b.nameIn(lang)),
+          subtitle: Text(b.abbrIn(AppLanguage.en)),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    ChaptersScreen(settings: settings, bookId: b.id),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
