@@ -75,6 +75,26 @@ class AudioBibleService extends ChangeNotifier {
     } catch (_) {
       // keep going with the engine's default voice
     }
+    // If the platform exposes concrete voices, pick one matching the locale
+    // (e.g. a 'pa-IN' voice) so pronunciation is native whenever possible.
+    try {
+      final voices = await _tts.getVoices();
+      final list = (voices as List).whereType<Map>().toList();
+      final prefix = chosen.split('-').first.toLowerCase();
+      final want = chosen.toLowerCase().replaceAll('_', '-');
+      Map? match;
+      for (final v in list) {
+        final vl =
+            ((v['lang'] ?? v['locale'] ?? '') as String).toLowerCase().replaceAll('_', '-');
+        if (vl.startsWith(prefix)) {
+          match = v;
+          if (vl.startsWith(want)) break;
+        }
+      }
+      if (match != null) await _tts.setVoice(match);
+    } catch (_) {
+      // voice picking is best-effort
+    }
     activeLocale = chosen;
     languageAvailable = available;
     return available;
