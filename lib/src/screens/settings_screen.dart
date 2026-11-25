@@ -62,14 +62,11 @@ class SettingsScreen extends StatelessWidget {
               return Card(
                 child: Column(
                   children: [
-                    _versionTile(context, AppLanguage.en.englishName,
-                        texts[0].version, texts[0].license),
+                    _versionTile(context, AppLanguage.en, texts[0]),
                     const Divider(height: 1),
-                    _versionTile(context, AppLanguage.hi.englishName,
-                        texts[1].version, texts[1].license),
+                    _versionTile(context, AppLanguage.hi, texts[1]),
                     const Divider(height: 1),
-                    _versionTile(context, AppLanguage.pa.englishName,
-                        texts[2].version, texts[2].license),
+                    _versionTile(context, AppLanguage.pa, texts[2]),
                   ],
                 ),
               );
