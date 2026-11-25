@@ -70,9 +70,13 @@ BibleText _parseBibleText(String raw) {
             .map((ch) => (ch as List<dynamic>).map((s) => s as String).toList())
             .toList(),
       ));
+  final vnRaw = j['versionName'] as Map<String, dynamic>?;
   return BibleText(
     version: j['version'] as String,
     license: j['license'] as String,
     books: books,
+    versionName: vnRaw == null
+        ? const {}
+        : vnRaw.map((k, v) => MapEntry(AppLanguage.values.byName(k), v as String)),
   );
 }

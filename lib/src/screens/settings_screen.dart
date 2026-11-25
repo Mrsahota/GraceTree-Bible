@@ -40,6 +40,15 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+          _section(context, loc.t('appearance')),
+          Card(
+            child: SwitchListTile(
+              title: Text(loc.t('showAllLanguages')),
+              value: settings.trilingual,
+              onChanged: (v) => settings.setTrilingual(v),
+            ),
+          ),
+          const SizedBox(height: 14),
           _section(context, loc.t('bibleVersion')),
           FutureBuilder(
             future: Future.wait([
@@ -151,13 +160,11 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _versionTile(
-      BuildContext context, String langName, String version, String license) {
-    final loc = LocalizationScope.of(context);
+  Widget _versionTile(BuildContext context, AppLanguage lang, dynamic text) {
     return ListTile(
       leading: const Icon(Icons.menu_book),
-      title: Text(version),
-      subtitle: Text('$langName — $license'),
+      title: Text(text.versionNameIn(lang)),
+      subtitle: Text('${lang.nativeName} — ${text.license}'),
       dense: true,
     );
   }

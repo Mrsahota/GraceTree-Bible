@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Assemble all trilingual content assets into assets/content/*.json.
 
-en strings are literal; hi strings are romanized Hindi and pa strings are
-romanized Punjabi — both are transliterated to Devanagari / Gurmukhi here.
+All hi/pa strings in tool/content/*.py are ROMANIZED (pure ASCII) and are
+transliterated here to Devanagari / Gurmukhi. {BIBAL} is replaced with the
+corpus-exact word for "Bible" in each script.
 """
 import json
 import os
@@ -20,16 +21,18 @@ from content.topics import TOPICS, DAILY_VERSES
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "content")
 os.makedirs(OUT, exist_ok=True)
 
-
-PA_BIBLE = "".join(chr(c) for c in [0x0A2C, 0x0A3E, 0x0A08, 0x0A2C, 0x0A32])  # "Bibal" (corpus-exact)
+# Corpus-exact words for "Bible":
+#   Punjabi (Gurmukhi, as used in the Punjabi IRV): baibal
+HI_BIBLE = "".join(chr(c) for c in [0x092C, 0x093E, 0x0907, 0x092C, 0x093F, 0x0932])
+PA_BIBLE = "".join(chr(c) for c in [0x0A2C, 0x0A3E, 0x0A08, 0x0A2C, 0x0A32])
 
 
 def tri(entry):
-    """{'en':..., 'hi': roman, 'pa': roman} -> {'en':..., 'hi': Devanagari, 'pa': Gurmukhi}"""
+    """{'en','hi'(roman),'pa'(roman)} -> {'en','hi'(Devanagari),'pa'(Gurmukhi)}"""
     return {
         "en": entry["en"],
-        "hi": to_deva(entry["hi"]),
-        "pa": to_gur(entry["pa"]).replace("{BAIBAL}", PA_BIBLE),
+        "hi": to_deva(entry["hi"]).replace("{BIBAL}", HI_BIBLE),
+        "pa": to_gur(entry["pa"]).replace("{BIBAL}", PA_BIBLE),
     }
 
 
@@ -45,16 +48,20 @@ def main():
     dump("verse_notes.json", {k: tri(v) for k, v in VERSE_NOTES.items()})
     dump("chapter_notes.json", {k: tri(v) for k, v in CHAPTER_NOTES.items()})
     dump("book_notes.json", {k: tri(v) for k, v in BOOK_NOTES.items()})
-    topics = []
-    for t in TOPICS:
-        topics.append({
+    topics = [
+        {
             "id": t["id"],
             "title": tri(t["title"]),
             "body": tri(t["body"]),
             "verses": t["verses"],
-        })
+        }
+        for t in TOPICS
+    ]
     dump("topics.json", {"topics": topics})
-    dump("daily.json", {"verses": DAILY_VERSES})
+    # 365 daily verses: tile the pool so every day of the year has one.
+    pool = DAILY_VERSES
+    daily = [pool[i % len(pool)] for i in range(365)]
+    dump("daily.json", {"verses": daily})
 
 
 if __name__ == "__main__":

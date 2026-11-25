@@ -68,17 +68,30 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          FutureBuilder(
-            future: BibleRepository.instance
-                .text(settings.language)
-                .then((t) => '${t.version} (${t.license})'),
-            builder: (context, snap) => Card(
-              child: ListTile(
-                leading: const Icon(Icons.menu_book),
-                title: Text(loc.t('bibleVersion')),
-                subtitle: Text(snap.data ?? '…'),
-              ),
-            ),
+          FutureBuilder<List<dynamic>>(
+            future: Future.wait(AppLanguage.values
+                .map((l) => BibleRepository.instance.text(l))
+                .toList()),
+            builder: (context, snap) {
+              if (!snap.hasData) {
+                return const Card(child: LinearProgressIndicator());
+              }
+              final texts = snap.data as List<dynamic>;
+              return Card(
+                child: Column(
+                  children: [
+                    for (var i = 0; i < AppLanguage.values.length; i++)
+                      ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.menu_book),
+                        title: Text(texts[i].version),
+                        subtitle: Text(
+                            '${AppLanguage.values[i].nativeName} — ${texts[i].license}'),
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
           const SizedBox(height: 12),
           Center(
