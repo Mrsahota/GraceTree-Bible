@@ -4,6 +4,20 @@ import 'package:flutter/material.dart';
 
 import '../themes/app_theme.dart';
 
+/// Appends a quadratic Bezier curve from [from] via [control] to [to] as a
+/// short polyline. (Uses only moveTo/lineTo, which exist on every Path.)
+void _quadraticTo(Path path, Offset from, Offset control, Offset to,
+    {int segments = 14}) {
+  for (var i = 1; i <= segments; i++) {
+    final t = i / segments;
+    final mt = 1 - t;
+    path.lineTo(
+      mt * mt * from.dx + 2 * mt * t * control.dx + t * t * to.dx,
+      mt * mt * from.dy + 2 * mt * t * control.dy + t * t * to.dy,
+    );
+  }
+}
+
 /// Paints a wallpaper: gradient sky, optional stars/hills/ground and the
 /// "grace tree" (trunk, branches, leafy canopy, golden fruit). Deterministic.
 class GraceTreePainter extends CustomPainter {
