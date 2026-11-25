@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import '../data/bible_repository.dart';
 import '../data/content_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../models/bible.dart';
 import '../state/app_settings.dart';
 import 'reader_screen.dart';
 
 /// Chapter picker for one book: grid of chapter numbers + the book's study
 /// note, all in the current language.
-class ChaptersScreen extends StatelessWidget {
+class ChaptersScreen extends StatefulWidget {
   final AppSettings settings;
   final String bookId;
 
@@ -16,17 +17,32 @@ class ChaptersScreen extends StatelessWidget {
       {super.key, required this.settings, required this.bookId});
 
   @override
+  State<ChaptersScreen> createState() => _ChaptersScreenState();
+}
+
+class _ChaptersScreenState extends State<ChaptersScreen> {
+  AppSettings get settings => widget.settings;
+
+  @override
   Widget build(BuildContext context) {
     final loc = LocalizationScope.of(context);
     final lang = settings.language;
-    final book = BibleRepository.instance.book(bookId);
-    final bookNote = ContentRepository.instance.bookNote(bookId)?.inLang(lang);
+    final book = BibleRepository.instance.book(widget.bookId);
+    final bookNote =
+        ContentRepository.instance.bookNote(widget.bookId)?.inLang(lang);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.settings.trilingual
             ? '${book.nameIn(AppLanguage.en)} · ${book.nameIn(AppLanguage.hi)} · ${book.nameIn(AppLanguage.pa)}'
-            : book.nameIn(lang))),
+            : book.nameIn(lang)),
+        actions: [
+          IconButton(
+            tooltip: loc.t('goToVerse'),
+            icon: const Icon(Icons.my_location),
+            onPressed: () => _goToVerse(context, loc, lang, book),
+          ),
+        ]),
       body: CustomScrollView(
         slivers: [
           if (bookNote != null)
@@ -76,13 +92,13 @@ class ChaptersScreen extends StatelessWidget {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
                       onTap: () {
-                        settings.setLastRead(bookId, ch);
+                        settings.setLastRead(widget.bookId, ch);
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => ReaderScreen(
                                 settings: settings,
-                                bookId: bookId,
+                                bookId: widget.bookId,
                                 chapter: ch),
                           ),
                         );
@@ -102,6 +118,73 @@ class ChaptersScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Jump straight to a specific chapter + verse of this book.
+  Future<void> _goToVerse(BuildContext context, AppLocalizations loc,
+      AppLanguage lang, BibleBook book) async {
+    final chCtrl = TextEditingController();
+    final vCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        title: Text(loc.t('goToVerse')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: chCtrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: loc.t('chapter')),
+            ),
+            TextField(
+              controller: vCtrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: loc.t('verse')),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dctx, false),
+              child: Text(loc.t('cancel'))),
+          TextButton(
+              onPressed: () => Navigator.pop(dctx, true),
+              child: Text(loc.t('goTo'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final ch = int.tryParse(chCtrl.text.trim()) ?? 0;
+    final v = int.tryParse(vCtrl.text.trim()) ?? 0;
+    if (ch < 1 || ch > book.chapterCount || v < 1) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(loc.t('invalidVerse'))));
+      }
+      return;
+    }
+    final verses =
+        await BibleRepository.instance.chapter(lang, widget.bookId, ch);
+    if (v > verses.length) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(loc.t('invalidVerse'))));
+      }
+      return;
+    }
+    settings.setLastRead(widget.bookId, ch);
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderScreen(
+            settings: settings,
+            bookId: widget.bookId,
+            chapter: ch,
+            initialVerse: v),
       ),
     );
   }
