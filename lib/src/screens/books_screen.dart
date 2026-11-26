@@ -6,8 +6,8 @@ import '../models/bible.dart';
 import '../state/app_settings.dart';
 import 'chapters_screen.dart';
 
-/// Book picker: grid of book abbreviations OR list of full book names,
-/// with search and Old/New Testament sections — in the current language.
+/// Book picker: grid or list of FULL book names (in all 3 languages when
+/// the "All 3 languages" mode is on), with search and OT/NT sections.
 class BooksScreen extends StatefulWidget {
   final AppSettings settings;
 
@@ -92,8 +92,8 @@ class _BooksScreenState extends State<BooksScreen> {
       BuildContext context, List<BibleBook> books, AppLanguage lang) {
     return GridView.builder(
       padding: const EdgeInsets.all(10),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: widget.settings.trilingual ? 3 : 4,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
       ),
@@ -111,14 +111,40 @@ class _BooksScreenState extends State<BooksScreen> {
               ),
             ),
             child: Center(
-              child: Text(
-                widget.settings.trilingual
-                    ? '${b.abbrIn(AppLanguage.en)} · ${b.abbrIn(AppLanguage.hi)} · ${b.abbrIn(AppLanguage.pa)}'
-                    : b.abbrIn(lang),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: widget.settings.trilingual ? 11 : null),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: widget.settings.trilingual
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final l in AppLanguage.values)
+                            Flexible(
+                              child: Text(
+                                b.nameIn(l),
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 11,
+                                        height: 1.1),
+                              ),
+                            ),
+                        ],
+                      )
+                    : Text(
+                        b.nameIn(lang),
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
               ),
             ),
           ),
