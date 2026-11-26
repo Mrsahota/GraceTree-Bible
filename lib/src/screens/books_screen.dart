@@ -113,29 +113,28 @@ class _BooksScreenState extends State<BooksScreen> {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(4),
-                child: widget.settings.trilingual
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final l in AppLanguage.values)
-                            Flexible(
-                              child: Text(
-                                b.nameIn(l),
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
-                                        height: 1.2),
-                              ),
-                            ),
-                        ],
-                      )
-                    : Text(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.settings.trilingual)
+                      for (final l in AppLanguage.values)
+                        Flexible(
+                          child: Text(
+                            b.nameIn(l),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    height: 1.2),
+                          ),
+                        )
+                    else
+                      Text(
                         b.nameIn(lang),
                         textAlign: TextAlign.center,
                         maxLines: 3,
@@ -143,8 +142,25 @@ class _BooksScreenState extends State<BooksScreen> {
                         style: Theme.of(context)
                             .textTheme
                             .titleLarge
-                            ?.copyWith(fontWeight: FontWeight.bold, fontSize: 16),
+                            ?.copyWith(
+                                fontWeight: FontWeight.bold, fontSize: 16),
                       ),
+                    const SizedBox(height: 4),
+                    Text(
+                      LocalizationScope.of(context).t(
+                        b.testament == 'OT' ? 'oldTestament' : 'newTestament',
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -169,7 +185,10 @@ class _BooksScreenState extends State<BooksScreen> {
             title: Text(widget.settings.trilingual
                 ? '${b.nameIn(AppLanguage.en)} · ${b.nameIn(AppLanguage.hi)} · ${b.nameIn(AppLanguage.pa)}'
                 : b.nameIn(lang)),
-            subtitle: Text('${b.chapterCount} ${LocalizationScope.of(context).t('chapters')}'),
+            subtitle: Text(
+              '${LocalizationScope.of(context).t(b.testament == 'OT' ? 'oldTestament' : 'newTestament')}  •  '
+              '${b.chapterCount} ${LocalizationScope.of(context).t('chapters')}',
+            ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
               context,
@@ -224,7 +243,10 @@ class _BookSearchDelegate extends SearchDelegate<String> {
         return ListTile(
           leading: CircleAvatar(child: Text(b.abbrIn(lang))),
           title: Text(b.nameIn(lang)),
-          subtitle: Text(b.abbrIn(AppLanguage.en)),
+          subtitle: Text(
+            '${LocalizationScope.of(context).t(b.testament == 'OT' ? 'oldTestament' : 'newTestament')}  •  '
+            '${b.chapterCount} ${LocalizationScope.of(context).t('chapters')}',
+          ),
           onTap: () {
             Navigator.push(
               context,
