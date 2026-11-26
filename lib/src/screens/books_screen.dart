@@ -126,11 +126,11 @@ class _BooksScreenState extends State<BooksScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context)
                                     .textTheme
-                                    .titleSmall
+                                    .titleMedium
                                     ?.copyWith(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 11,
-                                        height: 1.1),
+                                        fontSize: 14,
+                                        height: 1.2),
                               ),
                             ),
                         ],
@@ -142,8 +142,8 @@ class _BooksScreenState extends State<BooksScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context)
                             .textTheme
-                            .titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                            .titleLarge
+                            ?.copyWith(fontWeight: FontWeight.bold, fontSize: 16),
                       ),
               ),
             ),
