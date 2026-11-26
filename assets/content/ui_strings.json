@@ -5,9 +5,9 @@
   "pa": "ਗਰੇਸ ਟਰੀ ਬਾਈਬਲ"
  },
  "tagline": {
-  "en": "One Bible in English, Hindi and Punjabi - fully offline",
-  "hi": "अङ्रेजि, हिन्दि और पन्जबि मे एक बाइबिल - पूरि तरह बिन इन्तेर्नेत के",
-  "pa": "ਅਙਰੇਜਿ, ਹਿਨਦਿ ਅਤੇ ਪਨਜਬਿ ਵਿਛ ਇਕ ਬਾਈਬਲ - ਪੂਰਿ ਤਰਹ ਬਿਨ ਇਨਤੇਰਨੇਤ ਦੇ"
+  "en": "Read God's Word. Understand His Grace. Grow in Faith.",
+  "hi": "पर्मेश्वर क वचन पधो. उस्कि कृप्य सम्झो. विश्वास मेिन बधो.",
+  "pa": "ਪਰਮੇਸ਼ਵਰ ਦ ਵਛਨ ਪਢੋ. ਉਸਦਿ ਕਰਿਪਯ ਸਮਝੋ. ਵਿਸ਼ਵਾਸ ਵਿਛ ਵਧੋ."
  },
  "home": {
   "en": "Home",
@@ -278,6 +278,16 @@
   "en": "All 3 languages (English + Hindi + Punjabi)",
   "hi": "तेेनोन भाशायेन (Eङ्लिश + हिन्दि + पन्जबि)",
   "pa": "ਤਿਨੋ ਭਾਸ਼ਾਵਾਨ (Eਙਲਿਸ਼ + ਹਿਨਦਿ + ਪਨਜਬਿ)"
+ },
+ "animations": {
+  "en": "Animations (opening and effects)",
+  "hi": "अनिमेशन (ओपेनिङ और एफ़्फ़ेच्त्स)",
+  "pa": "ਐਮੇਸ਼ਨ (ਓਪੇਨਿਙ ਅਤੇ ਏੱਫਫੇਚਤਸ)"
+ },
+ "recentlyRead": {
+  "en": "Recently read",
+  "hi": "हल हि मेिन पध गय",
+  "pa": "ਹਲ ਹਿ ਵਿਛ ਪਢਯ ਗਯ"
  },
  "goToVerse": {
   "en": "Go to verse",

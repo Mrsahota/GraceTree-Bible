@@ -10,7 +10,9 @@ import '../themes/app_theme.dart';
 import '../widgets/tree_art.dart';
 import 'about_screen.dart';
 import 'audio_screen.dart';
+import 'bookmarks_screen.dart';
 import 'books_screen.dart';
+import 'search_screen.dart';
 import 'daily_verse_screen.dart';
 import 'reader_screen.dart';
 import 'settings_screen.dart';
@@ -153,12 +155,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              // big tree hero
+              // grace tree hero artwork
               SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 210,
-                  child: CustomPaint(
-                      painter: GraceTreePainter(wp, treeScale: 1.25)),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset('assets/images/grace_tree_hero.png',
+                        height: 210,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (c, e, s) => SizedBox(
+                              height: 210,
+                              child: CustomPaint(
+                                  painter:
+                                      GraceTreePainter(wp, treeScale: 1.25)),
+                            )),
+                  ),
                 ),
               ),
               // daily verse card
@@ -285,6 +299,52 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
+              if (settings.recent.length > 1)
+                SliverToBoxAdapter(
+                  child: _card(
+                    context,
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(loc.t3('recentlyRead'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: settings.recent
+                                .skip(1)
+                                .take(8)
+                                .map((key) {
+                              final p = key.split('.');
+                              final b = repo.book(p[0]);
+                              return ActionChip(
+                                label: Text('${b.nameIn(lang)} ${p[1]}'),
+                                onPressed: () {
+                                  settings.setLastRead(p[0], int.parse(p[1]));
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ReaderScreen(
+                                          settings: settings,
+                                          bookId: p[0],
+                                          chapter: int.parse(p[1])),
+                                    ),
+                                  );
+                                },
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               // menu grid
               SliverPadding(
                 padding:
@@ -308,6 +368,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     _menuItem(context, Icons.palette,
                         loc.t3('themesAndWallpapers'),
                         () => ThemesScreen(settings: settings)),
+                    _menuItem(context, Icons.search, loc.t3('search'),
+                        () => SearchScreen(settings: settings)),
+                    _menuItem(context, Icons.bookmark, loc.t3('bookmarks'),
+                        () => BookmarksScreen(settings: settings)),
                     _menuItem(context, Icons.settings, loc.t3('settings'),
                         () => SettingsScreen(settings: settings)),
                   ]),

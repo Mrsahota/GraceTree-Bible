@@ -56,10 +56,20 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 14),
           _section(context, loc.t('appearance')),
           Card(
-            child: SwitchListTile(
-              title: Text(loc.t('showAllLanguages')),
-              value: settings.trilingual,
-              onChanged: (v) => settings.setTrilingual(v),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  title: Text(loc.t3('showAllLanguages')),
+                  value: settings.trilingual,
+                  onChanged: (v) => settings.setTrilingual(v),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  title: Text(loc.t3('animations')),
+                  value: settings.animations,
+                  onChanged: (v) => settings.setAnimations(v),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 14),

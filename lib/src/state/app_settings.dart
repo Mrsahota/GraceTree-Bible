@@ -31,6 +31,12 @@ class AppSettings extends ChangeNotifier {
   /// languages together (English / Hindi / Punjabi).
   bool trilingual = true;
 
+  /// Opening/hero animations on/off (also respects system reduced-motion).
+  bool animations = true;
+
+  /// Reading history: "BOOK.CHAPTER" entries, most recent first.
+  final List<String> recent = [];
+
   /// "BOOK.chapter.verse" -> manual font/color for that verse.
   final Map<String, VerseStyle> verseStyles = {};
 
@@ -53,6 +59,8 @@ class AppSettings extends ChangeNotifier {
     wallpaperId = p.getString('wallpaper') ?? 'orchard';
     fontSize = p.getDouble('fontSize') ?? 18;
     trilingual = p.getBool('trilingual') ?? true;
+    animations = p.getBool('animations') ?? true;
+    recent.addAll(p.getStringList('recent') ?? const []);
     lastBook = p.getString('lastBook') ?? 'GEN';
     lastChapter = p.getInt('lastChapter') ?? 1;
     final vs = p.getString('verseStyles');
@@ -79,6 +87,8 @@ class AppSettings extends ChangeNotifier {
     await p.setString('wallpaper', wallpaperId);
     await p.setDouble('fontSize', fontSize);
     await p.setBool('trilingual', trilingual);
+    await p.setBool('animations', animations);
+    await p.setStringList('recent', recent);
     await p.setString('lastBook', lastBook);
     await p.setInt('lastChapter', lastChapter);
     await p.setString(
@@ -126,9 +136,18 @@ class AppSettings extends ChangeNotifier {
     _changed();
   }
 
+  void setAnimations(bool v) {
+    animations = v;
+    _changed();
+  }
+
   void setLastRead(String book, int chapter) {
     lastBook = book;
     lastChapter = chapter;
+    final key = '$book.$chapter';
+    recent.remove(key);
+    recent.insert(0, key);
+    if (recent.length > 12) recent.removeLast();
     _persist();
   }
 
@@ -183,6 +202,8 @@ class AppSettings extends ChangeNotifier {
     wallpaperId = 'orchard';
     fontSize = 18;
     trilingual = true;
+    animations = true;
+    recent.clear();
     lastBook = 'GEN';
     lastChapter = 1;
     verseStyles.clear();

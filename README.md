@@ -83,6 +83,23 @@ python3 tool/build_bible_data.py /path/to/bible_src     # -> assets/bible/*.json
 python3 tool/make_content.py                             # -> assets/content/*.json
 ```
 
+## Feature map (vs. project spec)
+
+| Spec section | Status |
+|---|---|
+| 4 reading modes (EN / HI / PA / All three) | ✅ language switch + "All 3 languages" mode; all screens follow it |
+| 66 books, correct names/chapters/verses, KJV + IRV Hindi + IRV Punjabi | ✅ bundled offline JSON; licenses recorded in `assets/bible/licenses/` + About screen (CC BY-SA 4.0, FreeBiblesIndia) |
+| Book → chapter → verse navigation, grid + list + search books | ✅ (+ go-to-verse jump, verse-level auto-scroll) |
+| Verse study notes, chapter conclusions, book notes, topics (searchable), daily verse (365 days) | ✅ all trilingual; verse notes curated for key verses, every chapter/book covered |
+| Audio Bible EN/HI/PA | ✅ device TTS (en-IN/hi-IN/pa-IN with fallback + warning); chapter & verse playback, speed control. Licensed downloadable audio recordings are NOT bundled (licensing) — TTS is the legal offline audio |
+| Offline functionality | ✅ 100% offline (bundled assets); no downloads needed |
+| Verse fonts/colors per verse, themes incl. dark/golden/sepia, Devanagari+Gurmukhi fonts | ✅ 10 OFL fonts, 8 themes, 8 wallpapers, per-verse font/color/highlight |
+| Grace tree home screen + opening animation | ✅ hero artwork (`assets/images/grace_tree_hero.png`), animated splash (light → tree → logo), Settings → Animations toggle, respects system reduced-motion |
+| Chapter wallpapers/photos | ✅ 14 chapter photos in reader (with graceful fallback) |
+| Bookmarks/favourites, highlights, reading history, continue reading | ✅ + Bookmarks screen + Recently read row |
+| Full-text search (offline, all languages in All-mode) | ✅ Search screen |
+| Accounts/sync, reading plans, reminders, SQLite | 🔜 roadmap (guest mode fully works offline; sync requires a backend) |
+
 ## Publishing to Play Store & App Store
 
 See **`docs/STORE_PUBLISHING.md`** (full checklists: Play Console signing via

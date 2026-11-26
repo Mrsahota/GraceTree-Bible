@@ -5,6 +5,7 @@ import 'src/data/bible_repository.dart';
 import 'src/data/content_repository.dart';
 import 'src/l10n/app_localizations.dart';
 import 'src/screens/home_screen.dart';
+import 'src/screens/splash_screen.dart';
 import 'src/state/app_settings.dart';
 import 'src/themes/app_theme.dart';
 
@@ -39,7 +40,7 @@ class GraceTreeApp extends StatelessWidget {
             title: 'Grace Tree Bible',
             debugShowCheckedModeBanner: false,
             theme: buildTheme(themeById(settings.themeId)),
-            home: HomeScreen(settings: settings),
+            home: SplashScreen(settings: settings),
           ),
         );
       },

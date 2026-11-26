@@ -4,9 +4,9 @@
 
 UI = {
     "appName": {"en": "Grace Tree Bible", "hi": "gres {TREE} {BIBAL}", "pa": "gares {TREE} {BIBAL}"},
-    "tagline": {"en": "One Bible in English, Hindi and Punjabi - fully offline",
-                "hi": "angreji, hindi aur panjabi me ek {BIBAL} - poori tarah bina internet ke",
-                "pa": "angreji, hindi ate panjabi vich ik {BIBAL} - poori tarah bina internet de"},
+    "tagline": {"en": "Read God's Word. Understand His Grace. Grow in Faith.",
+                "hi": "parmeshwar ka vachan padho. uski kripya samjho. vishvaas mein badho.",
+                "pa": "parmeshwar da vachan paddho. usdi kripya samjho. vishvaas vich vadho."},
     "home": {"en": "Home", "hi": "ghar", "pa": "ghar"},
     "readBible": {"en": "Read Bible", "hi": "{BIBAL} padho", "pa": "{BIBAL} paddho"},
     "books": {"en": "Books", "hi": "kitabein", "pa": "kitabaan"},
@@ -61,6 +61,8 @@ UI = {
     "selectLanguage": {"en": "Select language", "hi": "bhasha chuno", "pa": "bhasha chuno"},
     "showAllLanguages": {"en": "Show all 3 languages together", "hi": "teeno bhaashaayen ek saath dikhao", "pa": "tino bhaashaavaan ik saath dikhao"},
     "allLanguages": {"en": "All 3 languages (English + Hindi + Punjabi)", "hi": "teenon bhaashaayen (English + hindi + panjabi)", "pa": "tino bhaashaavaan (English + hindi + panjabi)"},
+    "animations": {"en": "Animations (opening and effects)", "hi": "animeshan (opening aur effects)", "pa": "aimaeshan (opening ate effects)"},
+    "recentlyRead": {"en": "Recently read", "hi": "hal hi mein padha gaya", "pa": "hal hi vich paddhya gaya"},
     "goToVerse": {"en": "Go to verse", "hi": "aayat par jao", "pa": "aayat utte jao"},
     "invalidVerse": {"en": "That chapter/verse does not exist", "hi": "aisa adhyaay/aayat nahin hai", "pa": "aisa adhiai/aayat nahin hai"},
     "bibleVersion": {"en": "Bible version", "hi": "{BIBAL} ka sanskaran", "pa": "{BIBAL} da sanskaran"},
