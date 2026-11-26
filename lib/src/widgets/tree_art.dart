@@ -169,8 +169,18 @@ class TreeLogo extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-          painter: GraceTreePainter(wallpaper ?? wallpaperById('orchard'))),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.14),
+        child: Image.asset(
+          'assets/images/app_icon.png',
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => CustomPaint(
+            painter: GraceTreePainter(wallpaper ?? wallpaperById('orchard')),
+          ),
+        ),
+      ),
     );
   }
 }

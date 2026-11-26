@@ -69,7 +69,11 @@ flutter:
     - assets/bible/
     - assets/content/
     - assets/fonts/
-    - assets/images/
+    # List primary artwork explicitly so Flutter's web asset manifest always
+    # includes these files; chapter artwork remains bundled as a directory.
+    - assets/images/app_icon.png
+    - assets/images/grace_tree_hero.png
+    - assets/images/chapters/
 
   # Bundled open-licensed fonts (SIL OFL, via Google Fonts) used for the
   # per-verse font picker. Script fonts included so Hindi (Devanagari) and
