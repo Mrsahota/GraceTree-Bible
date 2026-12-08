@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
@@ -19,6 +21,7 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c;
+  Timer? _reducedMotionTimer;
   bool _navigated = false;
 
   @override
@@ -32,7 +35,11 @@ class _SplashScreenState extends State<SplashScreen>
       if (widget.settings.animations && !reduced) {
         _c.forward().whenComplete(_go);
       } else {
-        _go();
+        // Keep a still, fully visible branded splash briefly when animations
+        // are disabled or the OS requests reduced motion; never flash straight
+        // from startup to the reader.
+        _c.value = 1;
+        _reducedMotionTimer = Timer(const Duration(milliseconds: 900), _go);
       }
     });
   }
@@ -48,6 +55,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
+    _reducedMotionTimer?.cancel();
     _c.dispose();
     super.dispose();
   }
