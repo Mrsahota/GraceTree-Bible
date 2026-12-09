@@ -25,6 +25,7 @@ class _SplashScreenState extends State<SplashScreen>
   Timer? _reducedMotionTimer;
   VideoPlayerController? _videoController;
   bool _videoReady = false;
+  bool _allowVideoPlayback = false;
   bool _navigated = false;
 
   @override
@@ -32,13 +33,16 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     _c = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1800));
+    // Prepare the MP4 alongside the splash's first frame. This avoids spending
+    // most of the short intro waiting for older Android decoders to initialize.
+    if (widget.settings.animations) unawaited(_startIntroVideo());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final reduced = MediaQuery.of(context).disableAnimations;
       if (widget.settings.animations && !reduced) {
-        // Start MP4 decoding asynchronously; it must never delay the intro or
-        // the transition to the usable home screen.
-        unawaited(_startIntroVideo());
+        _allowVideoPlayback = true;
+        final controller = _videoController;
+        if (controller != null) unawaited(controller.play());
         _c.forward().whenComplete(_go);
       } else {
         // Keep a still, fully visible branded splash briefly when animations
@@ -58,18 +62,16 @@ class _SplashScreenState extends State<SplashScreen>
         await controller.dispose();
         return;
       }
-      await controller.play();
-      if (!mounted) {
-        await controller.dispose();
-        return;
-      }
-      setState(() {
-        _videoController = controller;
-        _videoReady = true;
-      });
+      await controller.setLooping(false);
+      _videoController = controller;
+      setState(() => _videoReady = true);
+      // Playback starts only after system reduced-motion settings are checked.
+      if (_allowVideoPlayback && mounted) await controller.play();
     } catch (_) {
-      // Keep the existing animated-image splash if the device can't decode MP4.
+      // Keep the existing hero image if this device can't decode the MP4.
+      if (identical(_videoController, controller)) _videoController = null;
       await controller.dispose();
+      if (mounted) setState(() => _videoReady = false);
     }
   }
 
