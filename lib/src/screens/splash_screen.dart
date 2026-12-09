@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/app_settings.dart';
 import 'home_screen.dart';
 
-/// Opening animation: a golden light appears, the grace-tree artwork fades
-/// and scales in, then the logo + tagline fade in; tap to skip.
+/// Opening animation: golden light and the bundled intro MP4 appear, then the
+/// logo + tagline fade in; tap to skip. MP4 startup is asynchronous.
 /// Skipped entirely when animations are off or the OS requests reduced motion.
 class SplashScreen extends StatefulWidget {
   final AppSettings settings;
@@ -22,6 +23,8 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   Timer? _reducedMotionTimer;
+  VideoPlayerController? _videoController;
+  bool _videoReady = false;
   bool _navigated = false;
 
   @override
@@ -33,6 +36,9 @@ class _SplashScreenState extends State<SplashScreen>
       if (!mounted) return;
       final reduced = MediaQuery.of(context).disableAnimations;
       if (widget.settings.animations && !reduced) {
+        // Start MP4 decoding asynchronously; it must never delay the intro or
+        // the transition to the usable home screen.
+        unawaited(_startIntroVideo());
         _c.forward().whenComplete(_go);
       } else {
         // Keep a still, fully visible branded splash briefly when animations
@@ -42,6 +48,29 @@ class _SplashScreenState extends State<SplashScreen>
         _reducedMotionTimer = Timer(const Duration(milliseconds: 600), _go);
       }
     });
+  }
+
+  Future<void> _startIntroVideo() async {
+    final controller = VideoPlayerController.asset('assets/videos/startup.mp4');
+    try {
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      await controller.play();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      setState(() {
+        _videoController = controller;
+        _videoReady = true;
+      });
+    } catch (_) {
+      // Keep the existing animated-image splash if the device can't decode MP4.
+      await controller.dispose();
+    }
   }
 
   void _go() {
@@ -56,6 +85,9 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void dispose() {
     _reducedMotionTimer?.cancel();
+    final controller = _videoController;
+    _videoController = null;
+    if (controller != null) unawaited(controller.dispose());
     _c.dispose();
     super.dispose();
   }
@@ -112,14 +144,24 @@ class _SplashScreenState extends State<SplashScreen>
                     scale: Tween(begin: 0.92, end: 1.0).animate(hero),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Image.asset('assets/images/grace_tree_hero.png',
-                          height: 260,
-                          width: 260,
-                          cacheWidth: 512,
-                          cacheHeight: 512,
-                          fit: BoxFit.cover,
-                          errorBuilder: (c, e, s) => const Icon(
-                              Icons.park, size: 120, color: Colors.amber)),
+                      child: _videoReady && _videoController != null
+                          ? SizedBox(
+                              width: 300,
+                              child: AspectRatio(
+                                aspectRatio: _videoController!.value.aspectRatio,
+                                child: VideoPlayer(_videoController!),
+                              ),
+                            )
+                          : Image.asset('assets/images/grace_tree_hero.png',
+                              height: 260,
+                              width: 260,
+                              cacheWidth: 512,
+                              cacheHeight: 512,
+                              fit: BoxFit.cover,
+                              errorBuilder: (c, e, s) => const Icon(
+                                  Icons.park,
+                                  size: 120,
+                                  color: Colors.amber)),
                     ),
                   ),
                 ),

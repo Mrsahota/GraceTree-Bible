@@ -41,6 +41,9 @@ dependencies:
   # Offline audio Bible (text-to-speech) in English, Hindi and Punjabi.
   flutter_tts: ^4.2.0
 
+  # Local MP4 playback for the short, non-blocking intro animation.
+  video_player: ^2.9.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -74,6 +77,7 @@ flutter:
     - assets/images/app_icon.png
     - assets/images/grace_tree_hero.png
     - assets/images/chapters/
+    - assets/videos/
 
   # Bundled open-licensed fonts (SIL OFL, via Google Fonts) used for the
   # per-verse font picker. Script fonts included so Hindi (Devanagari) and
