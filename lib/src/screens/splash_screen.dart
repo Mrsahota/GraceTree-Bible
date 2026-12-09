@@ -101,6 +101,10 @@ class _SplashScreenState extends State<SplashScreen>
     final light = CurvedAnimation(parent: _c, curve: const Interval(0.0, 0.25));
     final hero = CurvedAnimation(parent: _c, curve: const Interval(0.15, 0.6));
     final title = CurvedAnimation(parent: _c, curve: const Interval(0.6, 1.0));
+    // Keep the logo and title visible on the first frame; only gently brighten
+    // them during the intro so a slow tablet never shows empty green by itself.
+    final heroOpacity = Tween<double>(begin: 0.88, end: 1).animate(hero);
+    final titleOpacity = Tween<double>(begin: 0.88, end: 1).animate(title);
 
     return GestureDetector(
       onTap: _go,
@@ -141,14 +145,14 @@ class _SplashScreenState extends State<SplashScreen>
                 const SizedBox(height: 26),
                 // 2-5. tree artwork (roots/branches/leaves/sunlight baked in)
                 FadeTransition(
-                  opacity: hero,
+                  opacity: heroOpacity,
                   child: ScaleTransition(
                     scale: Tween(begin: 0.92, end: 1.0).animate(hero),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
                       child: _videoReady && _videoController != null
                           ? SizedBox(
-                              width: 300,
+                              width: 260,
                               child: AspectRatio(
                                 aspectRatio: _videoController!.value.aspectRatio,
                                 child: VideoPlayer(_videoController!),
@@ -170,7 +174,7 @@ class _SplashScreenState extends State<SplashScreen>
                 const SizedBox(height: 26),
                 // 6. logo + tagline
                 FadeTransition(
-                  opacity: title,
+                  opacity: titleOpacity,
                   child: Column(
                     children: [
                       Text(
