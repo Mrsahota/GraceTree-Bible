@@ -5,7 +5,7 @@ title Grace Tree Bible - Android
 
 echo ==============================================
 echo   Grace Tree Bible - Android launcher
- echo ==============================================
+echo ==============================================
 echo.
 
 set "EXPECTED_BRANCH=arena/6127a8c9-gracetree-bible"
