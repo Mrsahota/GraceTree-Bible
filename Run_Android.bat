@@ -28,10 +28,10 @@ if errorlevel 1 (
 )
 
 echo Checking Android device connection...
-flutter devices
+call flutter devices
 echo.
 echo Resolving project packages (this may take a moment)...
-flutter pub get
+call flutter pub get
 if errorlevel 1 (
   echo.
   echo ERROR: flutter pub get failed. Read the error above.
@@ -43,7 +43,7 @@ echo.
 echo Launching Grace Tree Bible on device 1900660002642...
 echo Keep this window open while using the app. Press q here to stop Flutter.
 echo.
-flutter run -d 1900660002642
+call flutter run -d 1900660002642
 set "RUN_EXIT=%errorlevel%"
 
 echo.
