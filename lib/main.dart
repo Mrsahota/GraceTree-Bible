@@ -108,6 +108,8 @@ class _StartupLoadingScreen extends StatelessWidget {
                     'assets/images/app_icon.png',
                     width: 112,
                     height: 112,
+                    cacheWidth: 224,
+                    cacheHeight: 224,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => const Icon(
                       Icons.park,

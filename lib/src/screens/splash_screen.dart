@@ -28,7 +28,7 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
     _c = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 2600));
+        vsync: this, duration: const Duration(milliseconds: 1800));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final reduced = MediaQuery.of(context).disableAnimations;
@@ -39,7 +39,7 @@ class _SplashScreenState extends State<SplashScreen>
         // are disabled or the OS requests reduced motion; never flash straight
         // from startup to the reader.
         _c.value = 1;
-        _reducedMotionTimer = Timer(const Duration(milliseconds: 900), _go);
+        _reducedMotionTimer = Timer(const Duration(milliseconds: 600), _go);
       }
     });
   }
@@ -115,6 +115,8 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Image.asset('assets/images/grace_tree_hero.png',
                           height: 260,
                           width: 260,
+                          cacheWidth: 512,
+                          cacheHeight: 512,
                           fit: BoxFit.cover,
                           errorBuilder: (c, e, s) => const Icon(
                               Icons.park, size: 120, color: Colors.amber)),
