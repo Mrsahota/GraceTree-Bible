@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../models/bible.dart';
 import '../state/app_settings.dart';
 import '../themes/verse_fonts.dart';
-import 'chapters_screen.dart';
+import '../widgets/bible_location_picker.dart';
 
 /// Chapter photos ("photo chapter to chapter on the situation of the
 /// chapter") for the key chapters; other chapters get a themed placeholder.
@@ -57,7 +59,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   AppLanguage? _loadedFor;
   int _playingVerse = -1;
   final Map<int, GlobalKey> _verseKeys = {};
+  final ScrollController _readerScrollController = ScrollController();
   final Map<int, Offset> _touchPoints = {};
+  bool _initialVerseScrollStarted = false;
   double? _pinchStartDistance;
   double? _pinchStartFontSize;
   double? _pinchFontSize;
@@ -92,6 +96,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
         oldWidget.chapter != widget.chapter) {
       _loadedFor = null;
       _playingVerse = -1;
+      _initialVerseScrollStarted = false;
+      _verseKeys.clear();
     }
   }
 
@@ -99,6 +105,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void dispose() {
     AudioBibleService.instance.removeListener(_onAudio);
     AudioBibleService.instance.stop();
+    _readerScrollController.dispose();
     super.dispose();
   }
 
@@ -109,6 +116,98 @@ class _ReaderScreenState extends State<ReaderScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _playingVerse = idx ?? -1);
     });
+  }
+
+  double _verseScrollWeight(
+      int index, List<String> verses, Map<AppLanguage, List<String>> all) {
+    var weight = 36.0 + verses[index].runes.length.toDouble();
+    if (settings.trilingual) {
+      for (final language in AppLanguage.values.where((l) => l != settings.language)) {
+        final translated = all[language];
+        if (translated != null && index < translated.length) {
+          weight += translated[index].runes.length.toDouble() * 0.85;
+        }
+      }
+    }
+    return weight;
+  }
+
+  Future<void> _scrollToInitialVerse(
+      List<String> verses, Map<AppLanguage, List<String>> all) async {
+    final requested = widget.initialVerse;
+    if (requested == null || verses.isEmpty) return;
+    final target = (requested - 1).clamp(0, verses.length - 1).toInt();
+    _verseKeys.putIfAbsent(target, () => GlobalKey());
+
+    var totalWeight = 0.0;
+    var precedingWeight = 0.0;
+    for (var index = 0; index < verses.length; index++) {
+      final weight = _verseScrollWeight(index, verses, all);
+      totalWeight += weight;
+      if (index < target) precedingWeight += weight;
+    }
+    final targetProgress = totalWeight == 0
+        ? 0.0
+        : (precedingWeight + _verseScrollWeight(target, verses, all) / 2) /
+            totalWeight;
+
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !_readerScrollController.hasClients) return;
+    final initialPosition = _readerScrollController.position;
+    final initialOffset = (initialPosition.maxScrollExtent * targetProgress)
+        .clamp(0.0, initialPosition.maxScrollExtent)
+        .toDouble();
+    _readerScrollController.jumpTo(initialOffset);
+
+    for (var attempt = 0; attempt < 6; attempt++) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !_readerScrollController.hasClients) return;
+      final targetContext = _verseKeys[target]?.currentContext;
+      if (targetContext != null) {
+        await Scrollable.ensureVisible(
+          targetContext,
+          duration: const Duration(milliseconds: 250),
+          alignment: 0.15,
+        );
+        return;
+      }
+
+      final visible = <MapEntry<int, double>>[];
+      for (final entry in _verseKeys.entries) {
+        final verseContext = entry.value.currentContext;
+        final renderObject = verseContext?.findRenderObject();
+        if (renderObject is RenderBox && renderObject.hasSize) {
+          visible.add(MapEntry(
+            entry.key,
+            renderObject.localToGlobal(Offset.zero).dy,
+          ));
+        }
+      }
+      if (visible.isEmpty) continue;
+      visible.sort((a, b) => a.key.compareTo(b.key));
+
+      var measuredHeight = 0.0;
+      var measuredPairs = 0;
+      for (var i = 1; i < visible.length; i++) {
+        final indexGap = visible[i].key - visible[i - 1].key;
+        if (indexGap > 0) {
+          measuredHeight +=
+              (visible[i].value - visible[i - 1].value).abs() / indexGap;
+          measuredPairs++;
+        }
+      }
+      final averageHeight = measuredPairs == 0
+          ? _readerScrollController.position.viewportDimension / 4
+          : measuredHeight / measuredPairs;
+      final visibleCenter = (visible.first.key + visible.last.key) / 2;
+      final position = _readerScrollController.position;
+      final correctedOffset = (position.pixels +
+              (target - visibleCenter) * averageHeight)
+          .clamp(0.0, position.maxScrollExtent)
+          .toDouble();
+      if ((correctedOffset - position.pixels).abs() < 1) return;
+      _readerScrollController.jumpTo(correctedOffset);
+    }
   }
 
   void _adjustFontSize(double change) {
@@ -233,20 +332,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 : null,
           ),
           IconButton(
-            tooltip: loc.t('goToVerse'),
-            icon: const Icon(Icons.my_location),
-            onPressed: () => _goToVerseDialog(context, loc, lang, book),
-          ),
-          IconButton(
-            tooltip: loc.t('selectChapter'),
-            icon: const Icon(Icons.grid_view),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ChaptersScreen(
-                    settings: settings, bookId: widget.bookId),
-              ),
-            ),
+            tooltip: loc.t('selectBook'),
+            icon: const Icon(Icons.menu_book),
+            onPressed: _openBibleLocationPicker,
           ),
         ],
       ),
@@ -271,17 +359,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 }
                 final all = snap.data!;
                 final verses = all[lang] ?? const <String>[];
-                if (widget.initialVerse != null) {
+                if (widget.initialVerse != null &&
+                    !_initialVerseScrollStarted) {
+                  _initialVerseScrollStarted = true;
+                  for (var index = 0; index < verses.length; index++) {
+                    _verseKeys.putIfAbsent(index, () => GlobalKey());
+                  }
                   WidgetsBinding.instance.addPostFrameCallback((_) {
-                    final key = _verseKeys[widget.initialVerse! - 1];
-                    final verseContext = key?.currentContext;
-                    if (verseContext != null) {
-                      Scrollable.ensureVisible(
-                        verseContext,
-                        duration: const Duration(milliseconds: 500),
-                        alignment: 0.15,
-                      );
-                    }
+                    unawaited(_scrollToInitialVerse(verses, all));
                   });
                 }
                 return Listener(
@@ -290,6 +375,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   onPointerUp: _onReaderPointerEnd,
                   onPointerCancel: _onReaderPointerEnd,
                   child: ListView.builder(
+                    controller: _readerScrollController,
                     padding: const EdgeInsets.only(bottom: 80),
                     itemCount: verses.length + 2,
                     itemBuilder: (context, i) {
@@ -302,10 +388,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                             context, loc, lang, book, conclusion);
                       }
                       final vIndex = i - 1;
-                      final vKey = (widget.initialVerse != null &&
-                              vIndex == widget.initialVerse! - 1)
-                          ? (_verseKeys[vIndex] ??= GlobalKey())
-                          : null;
+                      final vKey = widget.initialVerse == null
+                          ? null
+                          : _verseKeys[vIndex];
                       return _verseTile(
                         context,
                         loc,
@@ -723,68 +808,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
     };
   }
 
-  Future<void> _goToVerseDialog(BuildContext context, AppLocalizations loc,
-      AppLanguage lang, BibleBook book) async {
-    final chCtrl = TextEditingController(text: '${widget.chapter}');
-    final vCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dctx) => AlertDialog(
-        title: Text(loc.t('goToVerse')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: chCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: loc.t('chapter')),
-            ),
-            TextField(
-              controller: vCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: loc.t('verse')),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dctx, false),
-              child: Text(loc.t('cancel'))),
-          TextButton(
-              onPressed: () => Navigator.pop(dctx, true),
-              child: Text(loc.t('goTo'))),
-        ],
-      ),
+  Future<void> _openBibleLocationPicker() async {
+    final selected = await showBibleLocationPicker(
+      context,
+      settings: settings,
+      initialBookId: widget.bookId,
+      initialChapter: widget.chapter,
     );
-    if (ok != true) return;
-    final ch = int.tryParse(chCtrl.text.trim()) ?? 0;
-    final v = int.tryParse(vCtrl.text.trim()) ?? 0;
-    if (ch < 1 || ch > book.chapterCount || v < 1) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(loc.t('invalidVerse'))));
-      }
-      return;
-    }
-    final verses =
-        await BibleRepository.instance.chapter(lang, widget.bookId, ch);
-    if (v > verses.length) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(loc.t('invalidVerse'))));
-      }
-      return;
-    }
-    if (!mounted) return;
-    settings.setLastRead(widget.bookId, ch);
+    if (selected == null || !mounted) return;
+
+    settings.setLastRead(selected.book, selected.chapter);
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => ReaderScreen(
-            settings: settings,
-            bookId: widget.bookId,
-            chapter: ch,
-            initialVerse: v),
+          settings: settings,
+          bookId: selected.book,
+          chapter: selected.chapter,
+          initialVerse: selected.verse,
+        ),
       ),
     );
   }

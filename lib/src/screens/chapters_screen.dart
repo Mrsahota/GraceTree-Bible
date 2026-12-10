@@ -5,6 +5,7 @@ import '../data/content_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../models/bible.dart';
 import '../state/app_settings.dart';
+import '../widgets/bible_location_picker.dart';
 import 'reader_screen.dart';
 
 /// Chapter picker for one book: grid of chapter numbers + the book's study
@@ -38,9 +39,9 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
             : book.nameIn(lang)),
         actions: [
           IconButton(
-            tooltip: loc.t('goToVerse'),
-            icon: const Icon(Icons.my_location),
-            onPressed: () => _goToVerse(context, loc, lang, book),
+            tooltip: loc.t('selectBook'),
+            icon: const Icon(Icons.menu_book),
+            onPressed: _openBibleLocationPicker,
           ),
         ]),
       body: CustomScrollView(
@@ -122,69 +123,25 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
     );
   }
 
-  /// Jump straight to a specific chapter + verse of this book.
-  Future<void> _goToVerse(BuildContext context, AppLocalizations loc,
-      AppLanguage lang, BibleBook book) async {
-    final chCtrl = TextEditingController();
-    final vCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dctx) => AlertDialog(
-        title: Text(loc.t('goToVerse')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: chCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: loc.t('chapter')),
-            ),
-            TextField(
-              controller: vCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: loc.t('verse')),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dctx, false),
-              child: Text(loc.t('cancel'))),
-          TextButton(
-              onPressed: () => Navigator.pop(dctx, true),
-              child: Text(loc.t('goTo'))),
-        ],
-      ),
+  Future<void> _openBibleLocationPicker() async {
+    final selected = await showBibleLocationPicker(
+      context,
+      settings: settings,
+      initialBookId: widget.bookId,
+      initialChapter: 1,
     );
-    if (ok != true) return;
-    final ch = int.tryParse(chCtrl.text.trim()) ?? 0;
-    final v = int.tryParse(vCtrl.text.trim()) ?? 0;
-    if (ch < 1 || ch > book.chapterCount || v < 1) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(loc.t('invalidVerse'))));
-      }
-      return;
-    }
-    final verses =
-        await BibleRepository.instance.chapter(lang, widget.bookId, ch);
-    if (v > verses.length) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(loc.t('invalidVerse'))));
-      }
-      return;
-    }
-    settings.setLastRead(widget.bookId, ch);
-    if (!mounted) return;
-    Navigator.push(
+    if (selected == null || !mounted) return;
+
+    settings.setLastRead(selected.book, selected.chapter);
+    Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => ReaderScreen(
-            settings: settings,
-            bookId: widget.bookId,
-            chapter: ch,
-            initialVerse: v),
+          settings: settings,
+          bookId: selected.book,
+          chapter: selected.chapter,
+          initialVerse: selected.verse,
+        ),
       ),
     );
   }
