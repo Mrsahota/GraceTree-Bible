@@ -160,6 +160,11 @@ class _SplashScreenState extends State<SplashScreen>
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.amber,
+                            fontFamilyFallback: [
+                              'GT Devanagari Sans',
+                              'GT Gurmukhi Sans',
+                              'GT Sans Fallback',
+                            ],
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.5,
@@ -171,6 +176,11 @@ class _SplashScreenState extends State<SplashScreen>
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
+                            fontFamilyFallback: [
+                              'GT Devanagari Sans',
+                              'GT Gurmukhi Sans',
+                              'GT Sans Fallback',
+                            ],
                             fontSize: 13,
                             height: 1.4,
                             shadows: [
