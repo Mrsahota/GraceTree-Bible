@@ -94,7 +94,7 @@ python3 tool/make_content.py                             # -> assets/content/*.j
 | Audio Bible EN/HI/PA | ✅ device TTS (en-IN/hi-IN/pa-IN with fallback + warning); chapter & verse playback, speed control. Licensed downloadable audio recordings are NOT bundled (licensing) — TTS is the legal offline audio |
 | Offline functionality | ✅ 100% offline (bundled assets); no downloads needed |
 | Verse fonts/colors per verse, themes incl. dark/golden/sepia, Devanagari+Gurmukhi fonts | ✅ 10 OFL fonts, 8 themes, 8 wallpapers, per-verse font/color/highlight |
-| Grace tree home screen + opening animation | ✅ hero artwork (`assets/images/grace_tree_hero.png`), animated splash (light → tree → logo), Settings → Animations toggle, respects system reduced-motion |
+| Grace tree home screen + opening animation | ✅ updated tree app icon, supplied full-screen MP4 animation, Settings → Animations toggle, respects system reduced-motion |
 | Chapter wallpapers/photos | ✅ 14 chapter photos in reader (with graceful fallback) |
 | Bookmarks/favourites, highlights, reading history, continue reading | ✅ + Bookmarks screen + Recently read row |
 | Full-text search (offline, all languages in All-mode) | ✅ Search screen |

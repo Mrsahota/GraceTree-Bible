@@ -7,9 +7,8 @@ import '../l10n/app_localizations.dart';
 import '../state/app_settings.dart';
 import 'home_screen.dart';
 
-/// Opening animation: golden light and the bundled intro MP4 appear, then the
-/// logo + tagline fade in; tap to skip. MP4 startup is asynchronous.
-/// Skipped entirely when animations are off or the OS requests reduced motion.
+/// Full-screen branded MP4 intro. The native Android launch window uses the
+/// small tree app icon; this screen then plays the supplied animation.
 class SplashScreen extends StatefulWidget {
   final AppSettings settings;
 
@@ -21,7 +20,7 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
+  late final AnimationController _intro;
   Timer? _reducedMotionTimer;
   VideoPlayerController? _videoController;
   bool _videoReady = false;
@@ -31,11 +30,12 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1800));
-    // Prepare the MP4 alongside the splash's first frame. This avoids spending
-    // most of the short intro waiting for older Android decoders to initialize.
+    _intro = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3200),
+    );
     if (widget.settings.animations) unawaited(_startIntroVideo());
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final reduced = MediaQuery.of(context).disableAnimations;
@@ -43,12 +43,11 @@ class _SplashScreenState extends State<SplashScreen>
         _allowVideoPlayback = true;
         final controller = _videoController;
         if (controller != null) unawaited(controller.play());
-        _c.forward().whenComplete(_go);
+        // Keep the opening responsive: the app proceeds after a short preview,
+        // not after waiting for the complete MP4 file.
+        _intro.forward().whenComplete(_go);
       } else {
-        // Keep a still, fully visible branded splash briefly when animations
-        // are disabled or the OS requests reduced motion; never flash straight
-        // from startup to the reader.
-        _c.value = 1;
+        _intro.value = 1;
         _reducedMotionTimer = Timer(const Duration(milliseconds: 600), _go);
       }
     });
@@ -63,12 +62,11 @@ class _SplashScreenState extends State<SplashScreen>
         return;
       }
       await controller.setLooping(false);
+      await controller.setVolume(0);
       _videoController = controller;
       setState(() => _videoReady = true);
-      // Playback starts only after system reduced-motion settings are checked.
       if (_allowVideoPlayback && mounted) await controller.play();
     } catch (_) {
-      // Keep the existing hero image if this device can't decode the MP4.
       if (identical(_videoController, controller)) _videoController = null;
       await controller.dispose();
       if (mounted) setState(() => _videoReady = false);
@@ -90,7 +88,7 @@ class _SplashScreenState extends State<SplashScreen>
     final controller = _videoController;
     _videoController = null;
     if (controller != null) unawaited(controller.dispose());
-    _c.dispose();
+    _intro.dispose();
     super.dispose();
   }
 
@@ -98,111 +96,95 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     final loc = AppLocalizations(widget.settings.language,
         trilingual: widget.settings.trilingual);
-    final light = CurvedAnimation(parent: _c, curve: const Interval(0.0, 0.25));
-    final hero = CurvedAnimation(parent: _c, curve: const Interval(0.15, 0.6));
-    final title = CurvedAnimation(parent: _c, curve: const Interval(0.6, 1.0));
-    // Keep the logo and title visible on the first frame; only gently brighten
-    // them during the intro so a slow tablet never shows empty green by itself.
-    final heroOpacity = Tween<double>(begin: 0.88, end: 1).animate(hero);
-    final titleOpacity = Tween<double>(begin: 0.88, end: 1).animate(title);
+    final titleOpacity = Tween<double>(begin: 0.86, end: 1).animate(
+      CurvedAnimation(parent: _intro, curve: const Interval(0.15, 0.65)),
+    );
 
     return GestureDetector(
       onTap: _go,
       child: Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF08210F), Color(0xFF0B2E1A), Color(0xFF123B22)],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
+        backgroundColor: const Color(0xFF0B2E1A),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_videoReady && _videoController != null)
+              FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: _videoController!.value.size.width,
+                  height: _videoController!.value.size.height,
+                  child: VideoPlayer(_videoController!),
+                ),
+              )
+            else
+              Center(
+                child: Image.asset(
+                  'assets/images/app_icon.png',
+                  width: 176,
+                  height: 176,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.park,
+                    color: Colors.amber,
+                    size: 120,
+                  ),
+                ),
+              ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x44000000),
+                    Color(0x00000000),
+                    Color(0xAA000000),
+                  ],
+                  stops: [0, 0.48, 1],
+                ),
+              ),
             ),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // 1. golden light
-                FadeTransition(
-                  opacity: light,
-                  child: ScaleTransition(
-                    scale: Tween(begin: 0.2, end: 1.0).animate(light),
-                    child: Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.amber,
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.amberAccent,
-                              blurRadius: 46,
-                              spreadRadius: 22),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 26),
-                // 2-5. tree artwork (roots/branches/leaves/sunlight baked in)
-                FadeTransition(
-                  opacity: heroOpacity,
-                  child: ScaleTransition(
-                    scale: Tween(begin: 0.92, end: 1.0).animate(hero),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: _videoReady && _videoController != null
-                          ? SizedBox(
-                              width: 260,
-                              child: AspectRatio(
-                                aspectRatio: _videoController!.value.aspectRatio,
-                                child: VideoPlayer(_videoController!),
-                              ),
-                            )
-                          : Image.asset('assets/images/grace_tree_hero.png',
-                              height: 260,
-                              width: 260,
-                              cacheWidth: 512,
-                              cacheHeight: 512,
-                              fit: BoxFit.cover,
-                              errorBuilder: (c, e, s) => const Icon(
-                                  Icons.park,
-                                  size: 120,
-                                  color: Colors.amber)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 26),
-                // 6. logo + tagline
-                FadeTransition(
+            SafeArea(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: FadeTransition(
                   opacity: titleOpacity,
-                  child: Column(
-                    children: [
-                      Text(
-                        loc.t3('appName'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.amber,
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 42),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          loc.t3('appName'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.amber,
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
-                        child: Text(
+                        const SizedBox(height: 8),
+                        Text(
                           loc.t3('tagline'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 13, height: 1.4),
+                            color: Colors.white,
+                            fontSize: 13,
+                            height: 1.4,
+                            shadows: [
+                              Shadow(color: Colors.black87, blurRadius: 8),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

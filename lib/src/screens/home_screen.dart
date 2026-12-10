@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../models/bible.dart';
 import '../state/app_settings.dart';
 import '../themes/app_theme.dart';
+import '../widgets/grace_tree_animation.dart';
 import '../widgets/tree_art.dart';
 import 'about_screen.dart';
 import 'audio_screen.dart';
@@ -155,23 +156,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              // grace tree hero artwork
+              // Use the supplied logo animation instead of the retired static artwork.
               SliverToBoxAdapter(
                 child: Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: ClipRRect(
+                  child: GraceTreeAnimation(
+                    width: double.infinity,
+                    height: 210,
                     borderRadius: BorderRadius.circular(16),
-                    child: Image.asset('assets/images/grace_tree_hero.png',
-                        height: 210,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (c, e, s) => SizedBox(
-                              height: 210,
-                              child: CustomPaint(
-                                  painter:
-                                      GraceTreePainter(wp, treeScale: 1.25)),
-                            )),
+                    animationsEnabled: settings.animations,
                   ),
                 ),
               ),

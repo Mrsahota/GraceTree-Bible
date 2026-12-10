@@ -75,7 +75,6 @@ flutter:
     # List primary artwork explicitly so Flutter's web asset manifest always
     # includes these files; chapter artwork remains bundled as a directory.
     - assets/images/app_icon.png
-    - assets/images/grace_tree_hero.png
     - assets/images/chapters/
     - assets/videos/
 
