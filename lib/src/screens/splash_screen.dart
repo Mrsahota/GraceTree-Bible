@@ -11,8 +11,13 @@ import 'home_screen.dart';
 /// small tree app icon; this screen then plays the supplied animation.
 class SplashScreen extends StatefulWidget {
   final AppSettings settings;
+  final VideoPlayerController? preloadedVideoController;
 
-  const SplashScreen({super.key, required this.settings});
+  const SplashScreen({
+    super.key,
+    required this.settings,
+    this.preloadedVideoController,
+  });
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -34,7 +39,15 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 3200),
     );
-    if (widget.settings.animations) unawaited(_startIntroVideo());
+    if (widget.settings.animations) {
+      final preloaded = widget.preloadedVideoController;
+      if (preloaded?.value.isInitialized == true) {
+        _videoController = preloaded;
+        _videoReady = true;
+      } else {
+        unawaited(_startIntroVideo());
+      }
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

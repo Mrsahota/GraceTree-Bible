@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 import 'src/audio/audio_bible.dart';
 import 'src/data/bible_repository.dart';
@@ -28,6 +29,7 @@ class GraceTreeBootstrap extends StatefulWidget {
 class _GraceTreeBootstrapState extends State<GraceTreeBootstrap> {
   final AppSettings _settings = AppSettings();
   Object? _loadError;
+  VideoPlayerController? _startupVideo;
   bool _ready = false;
 
   @override
@@ -44,8 +46,13 @@ class _GraceTreeBootstrapState extends State<GraceTreeBootstrap> {
     try {
       await AppStrings.ensureLoaded();
       await _settings.load();
-      await BibleRepository.instance.loadBooks();
-      await ContentRepository.instance.load();
+      // Load Bible metadata and warm the supplied MP4 in parallel. This keeps
+      // the small launch icon from appearing again as a second splash fallback.
+      await Future.wait<void>([
+        BibleRepository.instance.loadBooks(),
+        ContentRepository.instance.load(),
+        if (_settings.animations) _prepareStartupVideo(),
+      ]);
       if (!mounted) return;
       setState(() => _ready = true);
       // TTS engine initialization may be slow on some devices; do not hold up
@@ -54,6 +61,24 @@ class _GraceTreeBootstrapState extends State<GraceTreeBootstrap> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loadError = error);
+    }
+  }
+
+  Future<void> _prepareStartupVideo() async {
+    if (_startupVideo?.value.isInitialized == true) return;
+    final controller = VideoPlayerController.asset('assets/videos/startup.mp4');
+    try {
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      await controller.setLooping(false);
+      await controller.setVolume(0);
+      _startupVideo = controller;
+    } catch (_) {
+      // SplashScreen will use its tree-icon fallback if video is unavailable.
+      await controller.dispose();
     }
   }
 
@@ -68,7 +93,12 @@ class _GraceTreeBootstrapState extends State<GraceTreeBootstrap> {
 
   @override
   Widget build(BuildContext context) {
-    if (_ready) return GraceTreeApp(settings: _settings);
+    if (_ready) {
+      return GraceTreeApp(
+        settings: _settings,
+        startupVideoController: _startupVideo,
+      );
+    }
 
     return MaterialApp(
       title: 'Grace Tree Bible',
@@ -174,8 +204,13 @@ class _StartupLoadingScreen extends StatelessWidget {
 
 class GraceTreeApp extends StatelessWidget {
   final AppSettings settings;
+  final VideoPlayerController? startupVideoController;
 
-  const GraceTreeApp({super.key, required this.settings});
+  const GraceTreeApp({
+    super.key,
+    required this.settings,
+    required this.startupVideoController,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +225,10 @@ class GraceTreeApp extends StatelessWidget {
             title: 'Grace Tree Bible',
             debugShowCheckedModeBanner: false,
             theme: buildTheme(themeById(settings.themeId)),
-            home: SplashScreen(settings: settings),
+            home: SplashScreen(
+              settings: settings,
+              preloadedVideoController: startupVideoController,
+            ),
           ),
         );
       },
