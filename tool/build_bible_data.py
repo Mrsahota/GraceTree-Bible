@@ -96,7 +96,7 @@ def parse_usfm(path):
             elif marker in SKIP_MARKERS:
                 skip = True
             else:
-                skip = False  # \p \q1 \m \wj \it \add ... keep their text
+                skip = False  # \p \q1 \m \it \add ... keep their text
             verse = None if marker in ("c",) else verse
             if marker == "c":
                 verse = None

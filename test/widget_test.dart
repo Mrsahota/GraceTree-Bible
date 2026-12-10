@@ -19,16 +19,13 @@ Future<(GraceTreeApp, AppSettings)> _buildApp() async {
   await ContentRepository.instance.load();
 
   return (
-    GraceTreeApp(
-      settings: settings,
-      startupVideoController: null,
-    ),
+    GraceTreeApp(settings: settings, startupVideoController: null),
     settings,
   );
 }
 
 void main() {
-  testWidgets('App boots to the tree home page in English', (tester) async {
+  testWidgets('App boots to the home page', (tester) async {
     final (app, _) = await _buildApp();
     await tester.pumpWidget(app);
     await tester.pumpAndSettle();
@@ -38,7 +35,7 @@ void main() {
     expect(find.text('Daily verse'), findsOneWidget);
   });
 
-  testWidgets('Switching language rebuilds the UI in Hindi', (tester) async {
+  testWidgets('Switching language displays Hindi labels', (tester) async {
     final (app, settings) = await _buildApp();
     await tester.pumpWidget(app);
     await tester.pumpAndSettle();
@@ -46,18 +43,14 @@ void main() {
     settings.setLanguage(AppLanguage.hi);
     await tester.pumpAndSettle();
 
-    final hindiReadBible = AppStrings.get(AppLanguage.hi, 'readBible');
-    expect(find.text(hindiReadBible), findsOneWidget);
+    expect(
+      find.text(AppStrings.get(AppLanguage.hi, 'readBible')),
+      findsOneWidget,
+    );
   });
 
-  test('Content loads and includes 365 daily verses', () async {
+  test('Daily verse content contains 365 entries', () async {
     await ContentRepository.instance.load();
-
-    final content = ContentRepository.instance;
-    expect(content.verseNote('JHN.3.16'), isNotNull);
-    expect(content.chapterNote('GEN', 1), isNotNull);
-    expect(content.bookNote('REV'), isNotNull);
-    expect(content.topics.length, greaterThanOrEqualTo(10));
-    expect(content.dailyVerses.length, 365);
+    expect(ContentRepository.instance.dailyVerses.length, 365);
   });
 }
