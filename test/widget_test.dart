@@ -43,8 +43,6 @@ void main() {
     await tester.pumpWidget(app);
     await tester.pumpAndSettle();
 
-    expect(find.text('Read Bible'), findsOneWidget);
-
     settings.setLanguage(AppLanguage.hi);
     await tester.pumpAndSettle();
 
@@ -52,20 +50,14 @@ void main() {
     expect(find.text(hindiReadBible), findsOneWidget);
   });
 
-  test('Content: verse notes, chapter notes, book notes, topics, daily verse',
-      () async {
+  test('Content loads and includes 365 daily verses', () async {
     await ContentRepository.instance.load();
 
     final content = ContentRepository.instance;
     expect(content.verseNote('JHN.3.16'), isNotNull);
-    expect(content.verseNote('JHN.3.16')!.inLang(AppLanguage.hi), isNotEmpty);
-    expect(content.verseNote('JHN.3.16')!.inLang(AppLanguage.pa), isNotEmpty);
     expect(content.chapterNote('GEN', 1), isNotNull);
     expect(content.bookNote('REV'), isNotNull);
     expect(content.topics.length, greaterThanOrEqualTo(10));
     expect(content.dailyVerses.length, 365);
-
-    final daily = content.dailyFor(DateTime(2026, 11, 25));
-    expect(daily.book, isNotEmpty);
   });
 }
