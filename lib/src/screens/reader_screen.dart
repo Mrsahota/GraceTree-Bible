@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -56,8 +57,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
   AppLanguage? _loadedFor;
   int _playingVerse = -1;
   final Map<int, GlobalKey> _verseKeys = {};
+  final Map<int, Offset> _touchPoints = {};
+  double? _pinchStartDistance;
+  double? _pinchStartFontSize;
+  double? _pinchFontSize;
 
   AppSettings get settings => widget.settings;
+  double get _readerFontSize => _pinchFontSize ?? settings.fontSize;
 
   void _load(AppLanguage lang) {
     if (_loadedFor == lang && _allFuture != null) return;
@@ -103,6 +109,93 @@ class _ReaderScreenState extends State<ReaderScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _playingVerse = idx ?? -1);
     });
+  }
+
+  void _adjustFontSize(double change) {
+    final next = (settings.fontSize + change).clamp(14.0, 30.0).toDouble();
+    if (next == settings.fontSize) return;
+    settings.setFontSize(next);
+    setState(() {});
+  }
+
+  void _onReaderPointerDown(PointerDownEvent event) {
+    _touchPoints[event.pointer] = event.localPosition;
+    if (_touchPoints.length == 2) {
+      final points = _touchPoints.values.toList(growable: false);
+      final distance = (points[0] - points[1]).distance;
+      if (distance > 0) {
+        _pinchStartDistance = distance;
+        _pinchStartFontSize = _readerFontSize;
+        _pinchFontSize = _readerFontSize;
+      }
+    }
+  }
+
+  void _onReaderPointerMove(PointerMoveEvent event) {
+    if (!_touchPoints.containsKey(event.pointer)) return;
+    _touchPoints[event.pointer] = event.localPosition;
+    final startDistance = _pinchStartDistance;
+    final startFontSize = _pinchStartFontSize;
+    if (startDistance == null || startFontSize == null || _touchPoints.length < 2) {
+      return;
+    }
+    final points = _touchPoints.values.toList(growable: false);
+    final distance = (points[0] - points[1]).distance;
+    final next = (startFontSize * distance / startDistance)
+        .clamp(14.0, 30.0)
+        .toDouble();
+    if ((next - _readerFontSize).abs() >= 0.1) {
+      setState(() => _pinchFontSize = next);
+    }
+  }
+
+  void _onReaderPointerEnd(PointerEvent event) {
+    final wasPinching = _pinchStartDistance != null;
+    _touchPoints.remove(event.pointer);
+    if (!wasPinching || _touchPoints.length >= 2) return;
+
+    final finalSize = _pinchFontSize;
+    _pinchStartDistance = null;
+    _pinchStartFontSize = null;
+    _pinchFontSize = null;
+    if (finalSize != null) settings.setFontSize(finalSize);
+    if (mounted) setState(() {});
+  }
+
+  Widget _fontZoomControls(BuildContext context, AppLocalizations loc) {
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        child: Row(
+          children: [
+            Icon(Icons.text_fields,
+                color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${loc.t('fontSize')}: ${_readerFontSize.round()}',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            IconButton(
+              tooltip: '${loc.t('fontSize')} −',
+              onPressed: settings.fontSize > 14
+                  ? () => _adjustFontSize(-2)
+                  : null,
+              icon: const Icon(Icons.remove),
+            ),
+            IconButton(
+              tooltip: '${loc.t('fontSize')} +',
+              onPressed: settings.fontSize < 30
+                  ? () => _adjustFontSize(2)
+                  : null,
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -157,53 +250,78 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<Map<AppLanguage, List<String>>>(
-        future: _allFuture,
-        builder: (context, snap) {
-          if (!snap.hasData) {
-            return Center(
-                child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const CircularProgressIndicator(),
-                const SizedBox(height: 12),
-                Text(loc.t('loadingBible')),
-              ],
-            ));
-          }
-          final all = snap.data!;
-          final verses = all[lang] ?? const <String>[];
-          if (widget.initialVerse != null) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              final k = _verseKeys[widget.initialVerse! - 1];
-              final ctx = k?.currentContext;
-              if (ctx != null) {
-                Scrollable.ensureVisible(ctx,
-                    duration: const Duration(milliseconds: 500),
-                    alignment: 0.15);
-              }
-            });
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.only(bottom: 80),
-            itemCount: verses.length + 2,
-            itemBuilder: (context, i) {
-              if (i == 0) {
-                return _header(context, loc, lang, book, photo, photoKey);
-              }
-              if (i == verses.length + 1) {
-                return _footer(context, loc, lang, book, conclusion);
-              }
-              final vIndex = i - 1;
-              final vKey = (widget.initialVerse != null &&
-                      vIndex == widget.initialVerse! - 1)
-                  ? (_verseKeys[vIndex] ??= GlobalKey())
-                  : null;
-              return _verseTile(context, loc, lang, vIndex, verses[vIndex], all,
-                  tileKey: vKey);
-            },
-          );
-        },
+      body: Column(
+        children: [
+          _fontZoomControls(context, loc),
+          Expanded(
+            child: FutureBuilder<Map<AppLanguage, List<String>>>(
+              future: _allFuture,
+              builder: (context, snap) {
+                if (!snap.hasData) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 12),
+                        Text(loc.t('loadingBible')),
+                      ],
+                    ),
+                  );
+                }
+                final all = snap.data!;
+                final verses = all[lang] ?? const <String>[];
+                if (widget.initialVerse != null) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    final key = _verseKeys[widget.initialVerse! - 1];
+                    final verseContext = key?.currentContext;
+                    if (verseContext != null) {
+                      Scrollable.ensureVisible(
+                        verseContext,
+                        duration: const Duration(milliseconds: 500),
+                        alignment: 0.15,
+                      );
+                    }
+                  });
+                }
+                return Listener(
+                  onPointerDown: _onReaderPointerDown,
+                  onPointerMove: _onReaderPointerMove,
+                  onPointerUp: _onReaderPointerEnd,
+                  onPointerCancel: _onReaderPointerEnd,
+                  child: ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 80),
+                    itemCount: verses.length + 2,
+                    itemBuilder: (context, i) {
+                      if (i == 0) {
+                        return _header(
+                            context, loc, lang, book, photo, photoKey);
+                      }
+                      if (i == verses.length + 1) {
+                        return _footer(
+                            context, loc, lang, book, conclusion);
+                      }
+                      final vIndex = i - 1;
+                      final vKey = (widget.initialVerse != null &&
+                              vIndex == widget.initialVerse! - 1)
+                          ? (_verseKeys[vIndex] ??= GlobalKey())
+                          : null;
+                      return _verseTile(
+                        context,
+                        loc,
+                        lang,
+                        vIndex,
+                        verses[vIndex],
+                        all,
+                        tileKey: vKey,
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -325,8 +443,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
       onTap: () => _showVerseSheet(context, loc, lang, ref, text),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isPlaying
               ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.7)
@@ -344,23 +462,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   TextSpan(
                     text: '${vIndex + 1} ',
                     style: TextStyle(
-                      fontSize: settings.fontSize * 0.68,
+                      fontSize: _readerFontSize * 0.68,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.primary,
                       fontFamily: font?.family,
-                      fontFamilyFallback: font?.fallback,
+                      fontFamilyFallback: font?.fallback ?? scriptFallbacks,
                     ),
                   ),
                   TextSpan(
                     text: text,
                     style: TextStyle(
-                      fontSize: settings.fontSize,
-                      height: 1.5,
+                      fontSize: _readerFontSize,
+                      height: 1.7,
                       color: vColor != null
                           ? Color(vColor)
                           : Theme.of(context).colorScheme.onSurface,
                       fontFamily: font?.family,
-                      fontFamilyFallback: font?.fallback,
+                      fontFamilyFallback: font?.fallback ?? scriptFallbacks,
                     ),
                   ),
                 ],
@@ -374,12 +492,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     : '';
                 if (t.isEmpty) return const SizedBox.shrink();
                 return Padding(
-                  padding: const EdgeInsets.only(top: 3),
+                  padding: const EdgeInsets.only(top: 7),
                   child: Text(
                     '${l.nativeName}: $t',
                     style: TextStyle(
-                      fontSize: settings.fontSize * 0.78,
-                      height: 1.35,
+                      fontSize: _readerFontSize * 0.82,
+                      height: 1.6,
+                      fontFamilyFallback: scriptFallbacks,
                       color: Theme.of(context)
                           .colorScheme
                           .onSurface
