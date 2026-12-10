@@ -51,7 +51,7 @@ class _GraceTreeBootstrapState extends State<GraceTreeBootstrap> {
       await Future.wait<void>([
         BibleRepository.instance.loadBooks(),
         ContentRepository.instance.load(),
-        if (_settings.animations) _prepareStartupVideo(),
+        _prepareStartupVideo(),
       ]);
       if (!mounted) return;
       setState(() => _ready = true);

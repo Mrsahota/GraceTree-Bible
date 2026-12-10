@@ -39,20 +39,20 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 3200),
     );
-    if (widget.settings.animations) {
-      final preloaded = widget.preloadedVideoController;
-      if (preloaded?.value.isInitialized == true) {
-        _videoController = preloaded;
-        _videoReady = true;
-      } else {
-        unawaited(_startIntroVideo());
-      }
+    final preloaded = widget.preloadedVideoController;
+    if (preloaded?.value.isInitialized == true) {
+      _videoController = preloaded;
+      _videoReady = true;
+    } else {
+      unawaited(_startIntroVideo());
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final reduced = MediaQuery.of(context).disableAnimations;
-      if (widget.settings.animations && !reduced) {
+      // The requested startup MP4 is independent of the optional in-app
+      // animation setting; honor only the operating-system reduced-motion flag.
+      if (!reduced) {
         _allowVideoPlayback = true;
         final controller = _videoController;
         if (controller != null) unawaited(controller.play());
