@@ -161,14 +161,19 @@ WallpaperDef wallpaperById(String id) => wallpapers.firstWhere(
       orElse: () => wallpapers.first,
     );
 
-ThemeData buildTheme(AppThemeDef def) {
-  final brightness = def.dark ? Brightness.dark : Brightness.light;
+/// Brightness override for the light/dark mode switch: null = follow the
+/// theme's own brightness, otherwise force light or dark.
+ThemeData buildTheme(AppThemeDef def, {Brightness? brightnessOverride}) {
+  final brightness = brightnessOverride ?? (def.dark ? Brightness.dark : Brightness.light);
   final scheme = ColorScheme.fromSeed(seedColor: def.seed, brightness: brightness);
+  // Use scheme.surface for scaffold to properly respect brightness (light/dark mode)
+  // def.scaffold was a fixed color per theme; scheme.surface adapts to brightness
+  final isDark = brightness == Brightness.dark;
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: def.scaffold,
+    scaffoldBackgroundColor: scheme.surface,
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       foregroundColor: scheme.onSurface,
@@ -176,7 +181,7 @@ ThemeData buildTheme(AppThemeDef def) {
       centerTitle: true,
     ),
     cardTheme: CardThemeData(
-      color: def.dark
+      color: isDark
           ? scheme.surface.withValues(alpha: 0.82)
           : Colors.white.withValues(alpha: 0.88),
       elevation: 2,

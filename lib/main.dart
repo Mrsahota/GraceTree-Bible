@@ -224,7 +224,10 @@ class GraceTreeApp extends StatelessWidget {
           child: MaterialApp(
             title: 'Grace Tree Bible',
             debugShowCheckedModeBanner: false,
-            theme: buildTheme(themeById(settings.themeId)),
+            theme: buildTheme(themeById(settings.themeId),
+                brightnessOverride: settings.darkMode
+                    ? Brightness.dark
+                    : Brightness.light),
             home: SplashScreen(
               settings: settings,
               preloadedVideoController: startupVideoController,

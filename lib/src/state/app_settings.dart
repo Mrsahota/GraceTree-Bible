@@ -31,6 +31,10 @@ class AppSettings extends ChangeNotifier {
   /// languages together (English / Hindi / Punjabi).
   bool trilingual = true;
 
+  /// Dark mode override: false = light, true = dark. Applied on top of the
+  /// chosen theme's brightness so the reader can force either mode.
+  bool darkMode = false;
+
   /// Opening/hero animations on/off (also respects system reduced-motion).
   bool animations = true;
 
@@ -59,6 +63,7 @@ class AppSettings extends ChangeNotifier {
     wallpaperId = p.getString('wallpaper') ?? 'orchard';
     fontSize = p.getDouble('fontSize') ?? 18;
     trilingual = p.getBool('trilingual') ?? true;
+    darkMode = p.getBool('darkMode') ?? false;
     animations = p.getBool('animations') ?? true;
     recent.addAll(p.getStringList('recent') ?? const []);
     lastBook = p.getString('lastBook') ?? 'GEN';
@@ -87,6 +92,7 @@ class AppSettings extends ChangeNotifier {
     await p.setString('wallpaper', wallpaperId);
     await p.setDouble('fontSize', fontSize);
     await p.setBool('trilingual', trilingual);
+    await p.setBool('darkMode', darkMode);
     await p.setBool('animations', animations);
     await p.setStringList('recent', recent);
     await p.setString('lastBook', lastBook);
@@ -133,6 +139,11 @@ class AppSettings extends ChangeNotifier {
 
   void setTrilingual(bool v) {
     trilingual = v;
+    _changed();
+  }
+
+  void setDarkMode(bool v) {
+    darkMode = v;
     _changed();
   }
 
@@ -202,6 +213,7 @@ class AppSettings extends ChangeNotifier {
     wallpaperId = 'orchard';
     fontSize = 18;
     trilingual = true;
+    darkMode = false;
     animations = true;
     recent.clear();
     lastBook = 'GEN';

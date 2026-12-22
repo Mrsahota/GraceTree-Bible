@@ -46,7 +46,8 @@ class BibleRepository {
   Future<List<String>> chapter(
       AppLanguage lang, String bookId, int chapter) async {
     final t = await text(lang);
-    return t.chapterVerses(bookId, chapter) ?? const [];
+    final verses = t.chapterVerses(bookId, chapter) ?? const [];
+    return verses.map(sanitizeUsfm).toList();
   }
 
   Future<String?> verse(
@@ -79,4 +80,18 @@ BibleText _parseBibleText(String raw) {
         ? const {}
         : vnRaw.map((k, v) => MapEntry(AppLanguage.values.byName(k), v as String)),
   );
+}
+
+/// Strips USFM markup (e.g. `\+wj ... \+wj*` word-join pairs and other USFM
+/// markers) from verse text so readers see clean, readable scripture.
+///
+/// USFM markers appear as backslash-delimited tokens. This keeps every
+/// visible character intact while dropping the markup itself, so Devanagari
+/// matras and punctuation are preserved exactly as translated.
+String sanitizeUsfm(String text) {
+  // Remove USFM markers (backslash-delimited tokens such as \+wj and \+wj*).
+  text = text.replaceAllMapped(RegExp(r'\\[^\s]*'), (m) => '');
+  // Collapse any double spaces left behind by removed markers.
+  text = text.replaceAll(RegExp(r'\s+'), ' ');
+  return text.trim();
 }

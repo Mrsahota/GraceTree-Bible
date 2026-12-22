@@ -112,7 +112,7 @@ class _DailyVerseScreenState extends State<DailyVerseScreen> {
                                   .map((l) => Padding(
                                         padding: const EdgeInsets.only(top: 6),
                                         child: Text(
-                                          '${l.nativeName}: ${m[l] ?? ''}',
+                                          m[l] ?? '',
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodyMedium

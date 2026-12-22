@@ -65,6 +65,12 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
+                  title: Text(loc.t3('darkMode')),
+                  value: settings.darkMode,
+                  onChanged: (v) => settings.setDarkMode(v),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
                   title: Text(loc.t3('animations')),
                   value: settings.animations,
                   onChanged: (v) => settings.setAnimations(v),

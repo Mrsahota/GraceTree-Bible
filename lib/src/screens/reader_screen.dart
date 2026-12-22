@@ -579,7 +579,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(top: 7),
                   child: Text(
-                    '${l.nativeName}: $t',
+                    t,
                     style: TextStyle(
                       fontSize: _readerFontSize * 0.82,
                       height: 1.6,

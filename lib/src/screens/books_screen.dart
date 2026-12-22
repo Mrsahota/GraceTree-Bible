@@ -4,6 +4,8 @@ import '../data/bible_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../models/bible.dart';
 import '../state/app_settings.dart';
+import '../themes/app_theme.dart';
+import '../themes/verse_fonts.dart';
 import 'chapters_screen.dart';
 
 /// Book picker: grid or list of FULL book names (in all 3 languages when
@@ -90,17 +92,26 @@ class _BooksScreenState extends State<BooksScreen> {
 
   Widget _buildGrid(
       BuildContext context, List<BibleBook> books, AppLanguage lang) {
-    return GridView.builder(
-      padding: const EdgeInsets.all(10),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: widget.settings.trilingual ? 3 : 4,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-      ),
-      itemCount: books.length,
-      itemBuilder: (context, i) {
-        final b = books[i];
+    final trilingual = widget.settings.trilingual;
+    final themeDef = themeById(widget.settings.themeId);
+    final brightness = widget.settings.darkMode ? Brightness.dark : Brightness.light;
+    final scheme = ColorScheme.fromSeed(seedColor: themeDef.seed, brightness: brightness);
+    // Distinct colors for OT and NT
+    final otColor = scheme.primary;
+    final ntColor = scheme.tertiary;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 12,
+      children: books.map((b) {
+        final isOT = b.testament == 'OT';
+        final cardColor = isOT ? otColor.withValues(alpha: 0.12) : ntColor.withValues(alpha: 0.12);
+        final testamentColor = isOT ? otColor : ntColor;
         return Card(
+          elevation: 1,
+          color: cardColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: () => Navigator.push(
@@ -110,77 +121,84 @@ class _BooksScreenState extends State<BooksScreen> {
                     settings: widget.settings, bookId: b.id),
               ),
             ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.settings.trilingual)
-                      for (final l in AppLanguage.values)
-                        Flexible(
-                          child: Text(
-                            b.nameIn(l),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                    height: 1.2),
-                          ),
-                        )
-                    else
-                      Text(
-                        b.nameIn(lang),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  ...List.generate(
+                    trilingual ? AppLanguage.values.length : 1,
+                    (j) {
+                      final l = trilingual ? AppLanguage.values[j] : lang;
+                      final isIndicL = l == AppLanguage.hi || l == AppLanguage.pa;
+                      return Text(
+                        b.nameIn(l),
                         textAlign: TextAlign.center,
-                        maxLines: 3,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context)
                             .textTheme
-                            .titleLarge
+                            .titleMedium
                             ?.copyWith(
-                                fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
-                    const SizedBox(height: 4),
-                    Text(
-                      LocalizationScope.of(context).t(
-                        b.testament == 'OT' ? 'oldTestament' : 'newTestament',
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                              fontWeight: FontWeight.bold,
+                              fontSize: isIndicL ? 15 : 14,
+                              height: 1.15,
+                              fontFamily: isIndicL
+                                  ? 'GT Devanagari Sans'
+                                  : null,
+                              fontFamilyFallback: isIndicL
+                                  ? scriptFallbacks
+                                  : null,
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    LocalizationScope.of(context).t(
+                      b.testament == 'OT' ? 'oldTestament' : 'newTestament',
                     ),
-                  ],
-                ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: testamentColor,
+                        ),
+                  ),
+                ],
               ),
             ),
           ),
         );
-      },
+      }).toList(),
     );
   }
 
   Widget _buildList(
       BuildContext context, List<BibleBook> books, AppLanguage lang) {
+    final themeDef = themeById(widget.settings.themeId);
+    final brightness = widget.settings.darkMode ? Brightness.dark : Brightness.light;
+    final scheme = ColorScheme.fromSeed(seedColor: themeDef.seed, brightness: brightness);
+    final otColor = scheme.primary;
+    final ntColor = scheme.tertiary;
     return ListView.builder(
       itemCount: books.length,
       itemBuilder: (context, i) {
         final b = books[i];
+        final isOT = b.testament == 'OT';
+        final cardColor = isOT ? otColor.withValues(alpha: 0.12) : ntColor.withValues(alpha: 0.12);
+        final testamentColor = isOT ? otColor : ntColor;
         return Card(
           margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          color: cardColor,
           child: ListTile(
             leading: CircleAvatar(
+              backgroundColor: testamentColor.withValues(alpha: 0.2),
               child: Text(b.abbrIn(lang),
-                  style: const TextStyle(fontSize: 11)),
+                  style: TextStyle(fontSize: 11, color: testamentColor)),
             ),
             title: Text(widget.settings.trilingual
                 ? '${b.nameIn(AppLanguage.en)} · ${b.nameIn(AppLanguage.hi)} · ${b.nameIn(AppLanguage.pa)}'
@@ -188,8 +206,9 @@ class _BooksScreenState extends State<BooksScreen> {
             subtitle: Text(
               '${LocalizationScope.of(context).t(b.testament == 'OT' ? 'oldTestament' : 'newTestament')}  •  '
               '${b.chapterCount} ${LocalizationScope.of(context).t('chapters')}',
+              style: TextStyle(color: testamentColor.withValues(alpha: 0.8)),
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: Icon(Icons.chevron_right, color: testamentColor),
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -236,17 +255,30 @@ class _BookSearchDelegate extends SearchDelegate<String> {
           b.abbrIn(lang).toLowerCase().contains(q) ||
           b.nameIn(AppLanguage.en).toLowerCase().contains(q);
     }).toList();
+    final themeDef = themeById(settings.themeId);
+    final brightness = settings.darkMode ? Brightness.dark : Brightness.light;
+    final scheme = ColorScheme.fromSeed(seedColor: themeDef.seed, brightness: brightness);
+    final otColor = scheme.primary;
+    final ntColor = scheme.tertiary;
     return ListView.builder(
       itemCount: books.length,
       itemBuilder: (context, i) {
         final b = books[i];
+        final isOT = b.testament == 'OT';
+        final testamentColor = isOT ? otColor : ntColor;
         return ListTile(
-          leading: CircleAvatar(child: Text(b.abbrIn(lang))),
+          leading: CircleAvatar(
+            backgroundColor: testamentColor.withValues(alpha: 0.2),
+            child: Text(b.abbrIn(lang),
+                style: TextStyle(fontSize: 11, color: testamentColor)),
+          ),
           title: Text(b.nameIn(lang)),
           subtitle: Text(
             '${LocalizationScope.of(context).t(b.testament == 'OT' ? 'oldTestament' : 'newTestament')}  •  '
             '${b.chapterCount} ${LocalizationScope.of(context).t('chapters')}',
+            style: TextStyle(color: testamentColor.withValues(alpha: 0.8)),
           ),
+          trailing: Icon(Icons.chevron_right, color: testamentColor),
           onTap: () {
             Navigator.push(
               context,

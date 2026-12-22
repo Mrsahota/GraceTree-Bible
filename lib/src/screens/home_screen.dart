@@ -93,64 +93,103 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const TreeLogo(size: 52),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              settings.trilingual
-                                  ? AppLanguage.values
-                                      .map((l) => AppStrings.get(l, 'appName'))
-                                      .join(' · ')
-                                  : loc.t('appName'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(fontSize: 22),
-                            ),
-                            Text(
-                              loc.t('tagline'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(fontSize: 12),
+                      // Language control on its own full-width row (top) —
+                      // the title below gets the whole portrait width.
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: PopupMenuButton<String>(
+                          tooltip: loc.t('selectLanguage'),
+                          onSelected: (v) {
+                            if (v == 'all') {
+                              settings.setTrilingual(true);
+                            } else {
+                              settings.setTrilingual(false);
+                              final l = AppLanguage.values.byName(v);
+                              settings.setLanguage(l);
+                              AudioBibleService.instance.setLanguage(l);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            ...AppLanguage.values.map((l) => PopupMenuItem(
+                                  value: l.code,
+                                  child: Text(
+                                      '${l.nativeName} (${l.englishName})'),
+                                )),
+                            PopupMenuItem(
+                              value: 'all',
+                              child: Text(loc.t('allLanguages')),
                             ),
                           ],
+                          child: Chip(
+                            avatar: const Icon(Icons.language, size: 18),
+                            label: Text(
+                              settings.trilingual
+                                  ? loc.t('allLanguages')
+                                  : lang.nativeName,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ),
                       ),
-                      PopupMenuButton<String>(
-                        tooltip: loc.t('selectLanguage'),
-                        onSelected: (v) {
-                          if (v == 'all') {
-                            settings.setTrilingual(true);
-                          } else {
-                            settings.setTrilingual(false);
-                            final l = AppLanguage.values.byName(v);
-                            settings.setLanguage(l);
-                            AudioBibleService.instance.setLanguage(l);
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          ...AppLanguage.values.map((l) => PopupMenuItem(
-                                value: l.code,
-                                child: Text(
-                                    '${l.nativeName} (${l.englishName})'),
-                              )),
-                          PopupMenuItem(
-                            value: 'all',
-                            child: Text(loc.t('allLanguages')),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const TreeLogo(size: 52),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SizedBox(
+                                  height: 28,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      settings.trilingual
+                                          ? AppLanguage.values
+                                              .map((l) =>
+                                                  AppStrings.get(l, 'appName'))
+                                              .join(' · ')
+                                          : loc.t('appName'),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge
+                                          ?.copyWith(fontSize: 22),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  height: 18,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      loc.t('tagline'),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(fontSize: 12),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
-                        child: Chip(
-                          avatar: const Icon(Icons.language, size: 18),
-                          label: Text(settings.trilingual
-                              ? loc.t('allLanguages')
-                              : lang.nativeName),
-                        ),
                       ),
                     ],
                   ),
@@ -222,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             padding:
                                                 const EdgeInsets.only(top: 4),
                                             child: Text(
-                                              '${l.nativeName}: ${m[l] ?? ''}',
+                                              m[l] ?? '',
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .bodySmall

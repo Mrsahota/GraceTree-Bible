@@ -5,6 +5,8 @@ import 'package:video_player/video_player.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/app_settings.dart';
+import '../themes/app_theme.dart';
+import '../widgets/tree_art.dart';
 import 'home_screen.dart';
 
 /// Full-screen branded MP4 intro. The native Android launch window uses the
@@ -26,6 +28,8 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _intro;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _logoFade;
   Timer? _reducedMotionTimer;
   VideoPlayerController? _videoController;
   bool _videoReady = false;
@@ -39,6 +43,13 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 3200),
     );
+    _logoScale = Tween<double>(begin: 0.6, end: 1.0).animate(
+      CurvedAnimation(parent: _intro, curve: const Interval(0.0, 0.5)),
+    );
+    _logoFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _intro, curve: const Interval(0.0, 0.4)),
+    );
+
     final preloaded = widget.preloadedVideoController;
     if (preloaded?.value.isInitialized == true) {
       _videoController = preloaded;
@@ -112,11 +123,15 @@ class _SplashScreenState extends State<SplashScreen>
     final titleOpacity = Tween<double>(begin: 0.86, end: 1).animate(
       CurvedAnimation(parent: _intro, curve: const Interval(0.15, 0.65)),
     );
+    final themeDef = themeById(widget.settings.themeId);
+    final brightness = widget.settings.darkMode ? Brightness.dark : Brightness.light;
+    final scheme = ColorScheme.fromSeed(seedColor: themeDef.seed, brightness: brightness);
+    final scaffoldColor = themeDef.scaffold;
 
     return GestureDetector(
       onTap: _go,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0B2E1A),
+        backgroundColor: scaffoldColor,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -132,16 +147,23 @@ class _SplashScreenState extends State<SplashScreen>
               )
             else
               Center(
-                child: Image.asset(
-                  'assets/images/app_icon.png',
-                  width: 176,
-                  height: 176,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.park,
-                    color: Colors.amber,
-                    size: 120,
-                  ),
+                child: AnimatedBuilder(
+                  animation: _intro,
+                  builder: (context, _) {
+                    return ScaleTransition(
+                      scale: _logoScale,
+                      child: FadeTransition(
+                        opacity: _logoFade,
+                        child: CustomPaint(
+                          size: const Size(220, 220),
+                          painter: GraceTreePainter(
+                            wallpaperById('orchard'),
+                            treeScale: 1.1,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             const DecoratedBox(
