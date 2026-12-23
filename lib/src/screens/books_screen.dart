@@ -96,84 +96,109 @@ class _BooksScreenState extends State<BooksScreen> {
     final themeDef = themeById(widget.settings.themeId);
     final brightness = widget.settings.darkMode ? Brightness.dark : Brightness.light;
     final scheme = ColorScheme.fromSeed(seedColor: themeDef.seed, brightness: brightness);
-    // Distinct colors for OT and NT
     final otColor = scheme.primary;
     final ntColor = scheme.tertiary;
-    return Wrap(
-      spacing: 10,
-      runSpacing: 12,
-      children: books.map((b) {
+    final langCount = trilingual ? AppLanguage.values.length : 1;
+
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 200,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.0,
+      ),
+      itemCount: books.length,
+      itemBuilder: (context, i) {
+        final b = books[i];
         final isOT = b.testament == 'OT';
-        final cardColor = isOT ? otColor.withValues(alpha: 0.12) : ntColor.withValues(alpha: 0.12);
         final testamentColor = isOT ? otColor : ntColor;
+        final cardColor =
+            isOT ? otColor.withValues(alpha: 0.12) : ntColor.withValues(alpha: 0.12);
+
         return Card(
           elevation: 1,
+          margin: EdgeInsets.zero,
           color: cardColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => ChaptersScreen(
-                    settings: widget.settings, bookId: b.id),
+                builder: (_) =>
+                    ChaptersScreen(settings: widget.settings, bookId: b.id),
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
+              padding: const EdgeInsets.all(8),
+              child: Row(
                 children: [
-                  ...List.generate(
-                    trilingual ? AppLanguage.values.length : 1,
-                    (j) {
-                      final l = trilingual ? AppLanguage.values[j] : lang;
-                      final isIndicL = l == AppLanguage.hi || l == AppLanguage.pa;
-                      return Text(
-                        b.nameIn(l),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontSize: isIndicL ? 15 : 14,
-                              height: 1.15,
-                              fontFamily: isIndicL
-                                  ? 'GT Devanagari Sans'
-                                  : null,
-                              fontFamilyFallback: isIndicL
-                                  ? scriptFallbacks
-                                  : null,
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    LocalizationScope.of(context).t(
-                      b.testament == 'OT' ? 'oldTestament' : 'newTestament',
+                  Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: testamentColor.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: testamentColor,
+                    child: Text(
+                      b.abbrIn(lang),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: testamentColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ...List.generate(langCount, (j) {
+                          final l = trilingual ? AppLanguage.values[j] : lang;
+                          final isIndicL = l == AppLanguage.hi || l == AppLanguage.pa;
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              b.nameIn(l),
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                fontFamily: isIndicL ? 'GT Devanagari Sans' : null,
+                              ),
+                            ),
+                          );
+                        }),
+                        const SizedBox(height: 1),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '${b.chapterCount} ${LocalizationScope.of(context).t('chapters')}',
+                            style: TextStyle(
+                              fontSize: 9,
+                              color: testamentColor.withValues(alpha: 0.8),
+                            ),
+                          ),
                         ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
           ),
         );
-      }).toList(),
+      },
     );
   }
 

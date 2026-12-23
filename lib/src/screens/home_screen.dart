@@ -117,7 +117,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             ...AppLanguage.values.map((l) => PopupMenuItem(
                                   value: l.code,
                                   child: Text(
-                                      '${l.nativeName} (${l.englishName})'),
+                                      l.nativeName == l.englishName
+                                          ? l.nativeName
+                                          : '${l.nativeName} (${l.englishName})'),
                                 )),
                             PopupMenuItem(
                               value: 'all',
@@ -147,43 +149,40 @@ class _HomeScreenState extends State<HomeScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(
-                                  height: 28,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      settings.trilingual
-                                          ? AppLanguage.values
-                                              .map((l) =>
-                                                  AppStrings.get(l, 'appName'))
-                                              .join(' · ')
-                                          : loc.t('appName'),
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge
-                                          ?.copyWith(fontSize: 22),
-                                    ),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    settings.trilingual
+                                        ? AppLanguage.values
+                                            .map((l) =>
+                                                AppStrings.get(l, 'appName'))
+                                            .join(' · ')
+                                        : loc.t('appName'),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.bold),
                                   ),
                                 ),
-                                SizedBox(
-                                  height: 18,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      loc.t('tagline'),
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(fontSize: 12),
-                                    ),
+                                const SizedBox(height: 2),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    loc.t('tagline'),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(fontSize: 12),
                                   ),
                                 ),
                               ],
@@ -227,14 +226,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             Icon(Icons.wb_sunny,
                                 color: Theme.of(context).colorScheme.primary),
                             const SizedBox(width: 8),
-                            Text(loc.t3('dailyVerseOf'),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                        fontWeight: FontWeight.bold)),
+                            Expanded(
+                              child: Text(loc.t3('dailyVerseOf'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(
+                                          fontWeight: FontWeight.bold)),
+                            ),
                           ]),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           FutureBuilder<String?>(
                             future: _dailyText,
                             builder: (context, snap) => Text(
@@ -259,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       .where((l) => l != lang)
                                       .map((l) => Padding(
                                             padding:
-                                                const EdgeInsets.only(top: 4),
+                                                const EdgeInsets.only(top: 6),
                                             child: Text(
                                               m[l] ?? '',
                                               style: Theme.of(context)
@@ -279,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 );
                               },
                             ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 8),
                           Text(
                             repo.displayRef(lang, daily),
                             style: Theme.of(context)
@@ -387,7 +390,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisCount: 3,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 0.95,
+                    childAspectRatio: 0.82,
                   ),
                   delegate: SliverChildListDelegate([
                     _menuItem(context, Icons.menu_book, loc.t3('readBible'),
@@ -470,10 +473,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 8),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Text(label,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11)),
             ),
           ],
         ),
