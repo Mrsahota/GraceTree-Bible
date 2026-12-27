@@ -1,0 +1,1 @@
+Always verify UI layout and contrast visually in browser; ensure zero UI clipping in dark themes; maintain clean translated strings without raw prefixes; keep Old Testament and New Testament cards distinct in color; and preserve vector logo quality for startup.

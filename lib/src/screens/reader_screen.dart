@@ -1,6 +1,4 @@
 import 'dart:async';
-
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -10,11 +8,13 @@ import '../data/content_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../models/bible.dart';
 import '../state/app_settings.dart';
+import '../themes/ocean_glass_theme.dart';
 import '../themes/verse_fonts.dart';
 import '../widgets/bible_location_picker.dart';
+import '../widgets/glass_card.dart';
+import '../widgets/ocean_glass_scaffold.dart';
 
-/// Chapter photos ("photo chapter to chapter on the situation of the
-/// chapter") for the key chapters; other chapters get a themed placeholder.
+/// Chapter photos for the key chapters; other chapters get a themed placeholder.
 const Map<String, String> chapterPhotos = {
   'GEN.1': 'assets/images/chapters/GEN.1.jpg',
   'GEN.3': 'assets/images/chapters/GEN.3.jpg',
@@ -112,7 +112,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void _onAudio() {
     final idx = AudioBibleService.instance.currentVerseIndex;
     if (idx == _playingVerse) return;
-    // defer so we never call setState during build
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _playingVerse = idx ?? -1);
     });
@@ -169,6 +168,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           duration: const Duration(milliseconds: 250),
           alignment: 0.15,
         );
+        if (!mounted) return;
         return;
       }
 
@@ -261,20 +261,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (mounted) setState(() {});
   }
 
-  Widget _fontZoomControls(BuildContext context, AppLocalizations loc) {
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
+  Widget _fontZoomControls(BuildContext context, AppLocalizations loc, bool isDark, Color primaryAccent, Color primaryText) {
+    return Container(
+      color: isDark ? Colors.black26 : Colors.white24,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
         child: Row(
           children: [
-            Icon(Icons.text_fields,
-                color: Theme.of(context).colorScheme.primary),
+            Icon(Icons.text_fields, color: primaryAccent),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 '${loc.t('fontSize')}: ${_readerFontSize.round()}',
-                style: Theme.of(context).textTheme.labelLarge,
+                style: TextStyle(color: primaryText, fontWeight: FontWeight.bold),
               ),
             ),
             IconButton(
@@ -282,14 +281,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
               onPressed: settings.fontSize > 14
                   ? () => _adjustFontSize(-2)
                   : null,
-              icon: const Icon(Icons.remove),
+              icon: Icon(Icons.remove, color: primaryAccent),
             ),
             IconButton(
               tooltip: '${loc.t('fontSize')} +',
               onPressed: settings.fontSize < 30
                   ? () => _adjustFontSize(2)
                   : null,
-              icon: const Icon(Icons.add),
+              icon: Icon(Icons.add, color: primaryAccent),
             ),
           ],
         ),
@@ -301,16 +300,34 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget build(BuildContext context) {
     final loc = LocalizationScope.of(context);
     final lang = settings.language;
-    _load(lang); // memoized per language; safe during build
+    final isDark = settings.darkMode;
+    final anim = settings.animations;
+    final primaryAccent = isDark
+        ? OceanGlassTheme.darkPrimaryAccent
+        : OceanGlassTheme.lightPrimaryAccent;
+    final primaryText = isDark
+        ? OceanGlassTheme.darkPrimaryText
+        : OceanGlassTheme.lightPrimaryText;
+    final secondaryText = isDark
+        ? OceanGlassTheme.darkSecondaryText
+        : OceanGlassTheme.lightSecondaryText;
+
+    _load(lang);
     final book = BibleRepository.instance.book(widget.bookId);
     final photoKey = '${widget.bookId}.${widget.chapter}';
     final photo = chapterPhotos[photoKey];
     final conclusion =
         ContentRepository.instance.chapterNote(widget.bookId, widget.chapter);
 
-    return Scaffold(
+    return OceanGlassScaffold(
+      animationsEnabled: anim,
+      isDark: isDark,
       appBar: AppBar(
-        title: Text('${book.nameIn(lang)} ${widget.chapter}'),
+        title: Text('${book.nameIn(lang)} ${widget.chapter}',
+            style: TextStyle(color: primaryText, fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(color: primaryAccent),
         actions: [
           IconButton(
             tooltip: loc.t('previousChapter'),
@@ -340,7 +357,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ),
       body: Column(
         children: [
-          _fontZoomControls(context, loc),
+          const SizedBox(height: 100),
+          _fontZoomControls(context, loc, isDark, primaryAccent, primaryText),
           Expanded(
             child: FutureBuilder<Map<AppLanguage, List<String>>>(
               future: _allFuture,
@@ -350,9 +368,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const CircularProgressIndicator(),
+                        CircularProgressIndicator(color: primaryAccent),
                         const SizedBox(height: 12),
-                        Text(loc.t('loadingBible')),
+                        Text(loc.t('loadingBible'),
+                            style: TextStyle(color: secondaryText)),
                       ],
                     ),
                   );
@@ -381,11 +400,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     itemBuilder: (context, i) {
                       if (i == 0) {
                         return _header(
-                            context, loc, lang, book, photo, photoKey);
+                            context, loc, lang, book, photo, photoKey, isDark, anim, primaryText, secondaryText, primaryAccent);
                       }
                       if (i == verses.length + 1) {
                         return _footer(
-                            context, loc, lang, book, conclusion);
+                            context, loc, lang, book, conclusion, isDark, anim, primaryText, secondaryText, primaryAccent);
                       }
                       final vIndex = i - 1;
                       final vKey = widget.initialVerse == null
@@ -398,6 +417,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         vIndex,
                         verses[vIndex],
                         all,
+                        isDark,
+                        primaryAccent,
+                        primaryText,
+                        secondaryText,
                         tileKey: vKey,
                       );
                     },
@@ -412,94 +435,90 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Widget _header(BuildContext context, AppLocalizations loc,
-      AppLanguage lang, BibleBook book, String? photo, String photoKey) {
+      AppLanguage lang, BibleBook book, String? photo, String photoKey, bool isDark, bool anim, Color primaryText, Color secondaryText, Color primaryAccent) {
     return Padding(
       padding: const EdgeInsets.all(12),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                settings.trilingual
-                    ? '${book.nameIn(AppLanguage.en)} · ${book.nameIn(AppLanguage.hi)} · ${book.nameIn(AppLanguage.pa)} — ${loc.t('chapter')} ${widget.chapter}'
-                    : '${book.nameIn(lang)} — ${loc.t('chapter')} ${widget.chapter}',
-                style: Theme.of(context).textTheme.titleLarge,
+      child: GlassCard(
+        animationsEnabled: anim,
+        isDark: isDark,
+        opacityOverride: 0.8,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              settings.trilingual
+                  ? '${book.nameIn(AppLanguage.en)} · ${book.nameIn(AppLanguage.hi)} · ${book.nameIn(AppLanguage.pa)} — ${loc.t('chapter')} ${widget.chapter}'
+                  : '${book.nameIn(lang)} — ${loc.t('chapter')} ${widget.chapter}',
+              style: TextStyle(color: primaryText, fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            if (photo != null) ...[
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(photo, fit: BoxFit.cover, height: 160,
+                    width: double.infinity,
+                    errorBuilder: (c, e, s) => Container(
+                          height: 160,
+                          width: double.infinity,
+                          color: isDark ? Colors.black45 : Colors.grey[200],
+                          alignment: Alignment.center,
+                          child: Icon(Icons.image_not_supported,
+                              size: 42,
+                              color: primaryAccent),
+                        )),
               ),
-              if (photo != null) ...[
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.asset(photo, fit: BoxFit.cover, height: 150,
-                      width: double.infinity,
-                      errorBuilder: (c, e, s) => Container(
-                            height: 150,
-                            width: double.infinity,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primaryContainer,
-                            alignment: Alignment.center,
-                            child: Icon(Icons.image_not_supported,
-                                size: 42,
-                                color: Theme.of(context).colorScheme.primary),
-                          )),
-                ),
-                const SizedBox(height: 4),
-                Text(loc.t('chapterPhoto'),
-                    style: Theme.of(context).textTheme.bodySmall),
-              ],
               const SizedBox(height: 6),
-              Text(loc.t('tapVerseHint'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary)),
+              Text(loc.t('chapterPhoto'),
+                  style: TextStyle(color: secondaryText, fontSize: 12)),
             ],
-          ),
+            const SizedBox(height: 10),
+            Text(loc.t('tapVerseHint'),
+                style: TextStyle(color: primaryAccent, fontSize: 12, fontWeight: FontWeight.w500)),
+          ],
         ),
       ),
     );
   }
 
   Widget _footer(BuildContext context, AppLocalizations loc, AppLanguage lang,
-      BibleBook book, Trilingual? conclusion) {
+      BibleBook book, Trilingual? conclusion, bool isDark, bool anim, Color primaryText, Color secondaryText, Color primaryAccent) {
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
         children: [
           if (conclusion != null)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      Icon(Icons.summarize,
-                          color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(width: 8),
-                      Text(loc.t('chapterConclusion'),
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold)),
-                    ]),
-                    const SizedBox(height: 6),
-                    Text(conclusion.inLang(lang),
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(height: 1.45)),
-                  ],
-                ),
+            GlassCard(
+              animationsEnabled: anim,
+              isDark: isDark,
+              opacityOverride: 0.8,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Icon(Icons.summarize, color: primaryAccent),
+                    const SizedBox(width: 8),
+                    Text(loc.t('chapterConclusion'),
+                        style: TextStyle(color: primaryText, fontWeight: FontWeight.bold, fontSize: 16)),
+                  ]),
+                  const SizedBox(height: 10),
+                  Text(conclusion.inLang(lang),
+                      style: TextStyle(color: primaryText, height: 1.5, fontSize: 15)),
+                ],
               ),
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           if (widget.chapter < book.chapterCount)
             SizedBox(
               width: double.infinity,
+              height: 50,
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.chevron_right),
-                label: Text('${loc.t('nextChapter')} (${widget.chapter + 1})'),
+                label: Text('${loc.t('nextChapter')} (${widget.chapter + 1})', style: const TextStyle(fontWeight: FontWeight.bold)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryAccent,
+                  foregroundColor: isDark ? OceanGlassTheme.darkBgStart : Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
                 onPressed: _goToChapter(widget.chapter + 1),
               ),
             ),
@@ -511,6 +530,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _verseTile(BuildContext context, AppLocalizations loc,
       AppLanguage lang, int vIndex, String text,
       Map<AppLanguage, List<String>> all,
+      bool isDark, Color primaryAccent, Color primaryText, Color secondaryText,
       {Key? tileKey}) {
     final ref = VerseRef(widget.bookId, widget.chapter, vIndex + 1);
     final key = ref.key;
@@ -525,18 +545,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
     return GestureDetector(
       key: tileKey,
-      onTap: () => _showVerseSheet(context, loc, lang, ref, text),
+      onTap: () => _showVerseSheet(context, loc, lang, ref, text, isDark, primaryAccent, primaryText, secondaryText),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: isPlaying
-              ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.7)
+              ? primaryAccent.withValues(alpha: 0.25)
               : hl != null
                   ? Color(hl).withValues(alpha: 0.4)
-                  : null,
-          borderRadius: BorderRadius.circular(8),
+                  : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: isPlaying ? Border.all(color: primaryAccent.withValues(alpha: 0.5)) : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -547,9 +568,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   TextSpan(
                     text: '${vIndex + 1} ',
                     style: TextStyle(
-                      fontSize: _readerFontSize * 0.68,
+                      fontSize: _readerFontSize * 0.72,
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary,
+                      color: primaryAccent,
                       fontFamily: font?.family,
                       fontFamilyFallback: font?.fallback ?? scriptFallbacks,
                     ),
@@ -558,10 +579,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     text: text,
                     style: TextStyle(
                       fontSize: _readerFontSize,
-                      height: 1.7,
+                      height: 1.6,
                       color: vColor != null
                           ? Color(vColor)
-                          : Theme.of(context).colorScheme.onSurface,
+                          : primaryText,
                       fontFamily: font?.family,
                       fontFamilyFallback: font?.fallback ?? scriptFallbacks,
                     ),
@@ -577,17 +598,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     : '';
                 if (t.isEmpty) return const SizedBox.shrink();
                 return Padding(
-                  padding: const EdgeInsets.only(top: 7),
+                  padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     t,
                     style: TextStyle(
-                      fontSize: _readerFontSize * 0.82,
-                      height: 1.6,
+                      fontSize: _readerFontSize * 0.85,
+                      height: 1.5,
                       fontFamilyFallback: scriptFallbacks,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.72),
+                      color: secondaryText,
                     ),
                   ),
                 );
@@ -599,7 +617,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   void _showVerseSheet(BuildContext context, AppLocalizations loc,
-      AppLanguage lang, VerseRef ref, String text) {
+      AppLanguage lang, VerseRef ref, String text, bool isDark, Color primaryAccent, Color primaryText, Color secondaryText) {
     final key = ref.key;
     final repo = BibleRepository.instance;
     final note = ContentRepository.instance.verseNote(key);
@@ -608,8 +626,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: isDark ? const Color(0xFF061A2B) : Colors.white,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheetContext) {
         final sheetLoc = LocalizationScope.of(sheetContext);
         return StatefulBuilder(
@@ -620,7 +639,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -629,65 +648,56 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           Expanded(
                             child: Text(
                               repo.displayRef(lang, ref),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold),
+                              style: TextStyle(color: primaryText, fontWeight: FontWeight.bold, fontSize: 18),
                             ),
                           ),
                           IconButton(
                             icon: const Icon(Icons.close),
+                            color: secondaryText,
                             onPressed: () => Navigator.pop(sheetContext),
                           ),
                         ],
                       ),
+                      const SizedBox(height: 8),
                       Text(text,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyLarge
-                              ?.copyWith(height: 1.45)),
+                          style: TextStyle(color: primaryText, fontSize: 16, height: 1.5)),
                       if (note != null) ...[
-                        const SizedBox(height: 10),
-                        Card(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .secondaryContainer
-                              .withValues(alpha: 0.6),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(children: [
-                                  Icon(Icons.lightbulb,
-                                      size: 18,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                      '${sheetLoc.t('verseNote')} — ${sheetLoc.t('todaySituation')}',
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold)),
-                                ]),
-                                const SizedBox(height: 4),
-                                Text(note.inLang(lang),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(height: 1.4)),
-                              ],
-                            ),
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: primaryAccent.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: primaryAccent.withValues(alpha: 0.2)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(children: [
+                                Icon(Icons.lightbulb,
+                                    size: 18,
+                                    color: primaryAccent),
+                                const SizedBox(width: 8),
+                                Text(
+                                    '${sheetLoc.t('verseNote')} — ${sheetLoc.t('todaySituation')}',
+                                    style: TextStyle(
+                                        color: primaryText,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14)),
+                              ]),
+                              const SizedBox(height: 6),
+                              Text(note.inLang(lang),
+                                  style: TextStyle(color: primaryText, fontSize: 14, height: 1.45)),
+                            ],
                           ),
                         ),
                       ],
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 20),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: 10,
+                        runSpacing: 10,
                         children: [
-                          _actionChip(sheetLoc.t('playVerse'), Icons.play_arrow,
-                              () {
+                          _sheetButton(sheetLoc.t('playVerse'), Icons.play_arrow, primaryAccent, isDark, () {
                             audio.setLanguage(lang).then((ok) {
                               if (!ok && context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -699,30 +709,31 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                   '${ref.verse}. $text');
                             });
                           }),
-                          _actionChip(sheetLoc.t('copyVerse'), Icons.copy, () {
+                          _sheetButton(sheetLoc.t('copyVerse'), Icons.copy, primaryAccent, isDark, () {
                             Clipboard.setData(ClipboardData(
                                 text:
                                     '${repo.displayRef(lang, ref)} — $text'));
                             ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(sheetLoc.t('copied'))));
                           }),
-                          _actionChip(
+                          _sheetButton(
                               settings.isBookmarked(key)
                                   ? sheetLoc.t('removeBookmark')
                                   : sheetLoc.t('bookmark'),
                               settings.isBookmarked(key)
                                   ? Icons.bookmark_remove
                                   : Icons.bookmark_add,
+                              primaryAccent, isDark,
                               () {
                             settings.toggleBookmark(key);
                             setSheetState(() {});
                           }),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 24),
                       Text(sheetLoc.t('selectFont'),
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 6),
+                          style: TextStyle(color: primaryText, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -735,6 +746,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                     fontFamily: f.family,
                                     fontFamilyFallback: f.fallback)),
                             selected: selected,
+                            selectedColor: primaryAccent,
+                            labelStyle: TextStyle(color: selected ? (isDark ? OceanGlassTheme.darkBgStart : Colors.white) : primaryText),
                             onSelected: (_) {
                               settings.setVerseFont(key, i);
                               setSheetState(() {});
@@ -742,13 +755,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           );
                         }),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 24),
                       Text(sheetLoc.t('color'),
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 6),
+                          style: TextStyle(color: primaryText, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 10),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: 12,
+                        runSpacing: 12,
                         children: [
                           for (final c in verseColors)
                             GestureDetector(
@@ -757,15 +770,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
                                 settings.setHighlight(key, c);
                                 setSheetState(() {});
                               },
-                              child: CircleAvatar(
-                                radius: 14,
-                                backgroundColor: Color(c),
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: Color(c),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white24, width: 1),
+                                  boxShadow: style?.color == c ? [BoxShadow(color: Color(c).withValues(alpha: 0.5), blurRadius: 6)] : null,
+                                ),
                                 child: style?.color == c
                                     ? const Icon(Icons.check,
-                                        size: 16, color: Colors.black54)
+                                        size: 20, color: Colors.black54)
                                     : null,
                               ),
                             ),
+                          const SizedBox(width: 8),
                           ActionChip(
                             label: Text(sheetLoc.t('clearVerseStyle')),
                             onPressed: () {
@@ -787,11 +807,26 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  Widget _actionChip(String label, IconData icon, VoidCallback onTap) {
-    return ActionChip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      onPressed: onTap,
+  Widget _sheetButton(String label, IconData icon, Color accent, bool isDark, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: accent.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: accent),
+            const SizedBox(width: 8),
+            Text(label, style: TextStyle(color: accent, fontWeight: FontWeight.bold, fontSize: 13)),
+          ],
+        ),
+      ),
     );
   }
 
@@ -835,10 +870,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final audio = AudioBibleService.instance;
     if (audio.speaking) {
       await audio.stop();
-      setState(() => _playingVerse = -1);
+      if (mounted) {
+        setState(() => _playingVerse = -1);
+      }
       return;
     }
     final ok = await audio.setLanguage(lang);
+    if (!mounted) return;
     final loc = LocalizationScope.of(context);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context)

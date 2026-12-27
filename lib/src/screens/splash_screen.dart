@@ -124,8 +124,6 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _intro, curve: const Interval(0.15, 0.65)),
     );
     final themeDef = themeById(widget.settings.themeId);
-    final brightness = widget.settings.darkMode ? Brightness.dark : Brightness.light;
-    final scheme = ColorScheme.fromSeed(seedColor: themeDef.seed, brightness: brightness);
     final scaffoldColor = themeDef.scaffold;
 
     return GestureDetector(

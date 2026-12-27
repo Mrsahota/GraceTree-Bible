@@ -4,6 +4,9 @@ import '../data/bible_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../models/bible.dart';
 import '../state/app_settings.dart';
+import '../themes/ocean_glass_theme.dart';
+import '../widgets/glass_card.dart';
+import '../widgets/ocean_glass_scaffold.dart';
 import 'reader_screen.dart';
 
 /// Offline full-Bible word/phrase search. In "All 3 languages" mode it
@@ -67,66 +70,119 @@ class _SearchScreenState extends State<SearchScreen> {
     final loc = LocalizationScope.of(context);
     final lang = widget.settings.language;
     final repo = BibleRepository.instance;
+    final isDark = widget.settings.darkMode;
+    final anim = widget.settings.animations;
+    final primaryAccent = isDark
+        ? OceanGlassTheme.darkPrimaryAccent
+        : OceanGlassTheme.lightPrimaryAccent;
+    final primaryText = isDark
+        ? OceanGlassTheme.darkPrimaryText
+        : OceanGlassTheme.lightPrimaryText;
+    final secondaryText = isDark
+        ? OceanGlassTheme.darkSecondaryText
+        : OceanGlassTheme.lightSecondaryText;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(loc.t3('search'))),
+    return OceanGlassScaffold(
+      animationsEnabled: anim,
+      isDark: isDark,
+      appBar: AppBar(
+        title: Text(loc.t3('search'),
+            style: TextStyle(color: primaryText, fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(color: primaryAccent),
+      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextField(
-              controller: _ctrl,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _doSearch(),
-              decoration: InputDecoration(
-                labelText: loc.t('search'),
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    _ctrl.clear();
-                    setState(() => _future = null);
-                  },
+            padding: const EdgeInsets.fromLTRB(16, 100, 16, 12),
+            child: GlassCard(
+              animationsEnabled: anim,
+              isDark: isDark,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: TextField(
+                controller: _ctrl,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _doSearch(),
+                style: TextStyle(color: primaryText),
+                decoration: InputDecoration(
+                  hintText: loc.t('search'),
+                  hintStyle: TextStyle(color: secondaryText),
+                  prefixIcon: Icon(Icons.search, color: primaryAccent),
+                  suffixIcon: IconButton(
+                    icon: Icon(Icons.clear, color: secondaryText),
+                    onPressed: () {
+                      _ctrl.clear();
+                      setState(() => _future = null);
+                    },
+                  ),
+                  border: InputBorder.none,
                 ),
-                border: const OutlineInputBorder(),
               ),
             ),
           ),
           Expanded(
             child: _future == null
-                ? Center(child: Text(loc.t('search')))
+                ? Center(
+                    child: Text(loc.t('search'),
+                        style: TextStyle(color: secondaryText)))
                 : FutureBuilder<List<SearchHit>>(
                     future: _future,
                     builder: (context, snap) {
                       if (!snap.hasData) {
-                        return const Center(child: CircularProgressIndicator());
+                        return Center(
+                            child: CircularProgressIndicator(
+                                color: primaryAccent));
                       }
                       final hits = snap.data!;
                       if (hits.isEmpty) {
-                        return Center(child: Text(loc.t('noVerse')));
+                        return Center(
+                            child: Text(loc.t('noVerse'),
+                                style: TextStyle(color: secondaryText)));
                       }
                       return ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         itemCount: hits.length,
                         itemBuilder: (context, i) {
                           final h = hits[i];
                           final ref = VerseRef(h.bookId, h.chapter, h.verse);
-                          return ListTile(
-                            leading: CircleAvatar(
-                              child: Text(widget.settings.trilingual
-                                  ? h.lang.code.toUpperCase()
-                                  : '${h.verse}'),
-                            ),
-                            title: Text(repo.displayRef(lang, ref)),
-                            subtitle: Text(h.text,
-                                maxLines: 2, overflow: TextOverflow.ellipsis),
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ReaderScreen(
-                                    settings: widget.settings,
-                                    bookId: h.bookId,
-                                    chapter: h.chapter,
-                                    initialVerse: h.verse),
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: GlassCard(
+                              animationsEnabled: anim,
+                              isDark: isDark,
+                              padding: EdgeInsets.zero,
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundColor:
+                                      primaryAccent.withValues(alpha: 0.2),
+                                  child: Text(
+                                      widget.settings.trilingual
+                                          ? h.lang.code.toUpperCase()
+                                          : '${h.verse}',
+                                      style: TextStyle(
+                                          fontSize: 11, color: primaryAccent)),
+                                ),
+                                title: Text(repo.displayRef(lang, ref),
+                                    style: TextStyle(
+                                        color: primaryText,
+                                        fontWeight: FontWeight.bold)),
+                                subtitle: Text(h.text,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: secondaryText)),
+                                trailing: Icon(Icons.chevron_right,
+                                    color: primaryAccent),
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ReaderScreen(
+                                        settings: widget.settings,
+                                        bookId: h.bookId,
+                                        chapter: h.chapter,
+                                        initialVerse: h.verse),
+                                  ),
+                                ),
                               ),
                             ),
                           );

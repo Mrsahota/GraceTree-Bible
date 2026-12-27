@@ -1,5 +1,60 @@
 import 'package:flutter/material.dart';
 
+/// 9:16 Dark Mode Design System Tokens & Glassmorphism Helpers
+class DarkModeDesignSystem {
+  static const Color bgMidnightStart = Color(0xFF0D0B1D);
+  static const Color midnightBackground = Color(0xFF0D0B1D);
+  static const Color bgMidnightMid = Color(0xFF1A1635);
+  static const Color bgMidnightEnd = Color(0xFF231C47);
+
+  static const LinearGradient backgroundGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [bgMidnightStart, bgMidnightMid, bgMidnightEnd],
+  );
+
+  static const Color goldPrimary = Color(0xFFFFD700);
+  static const Color goldSecondary = Color(0xE6B800);
+  static const Color goldSubtle = Color(0x26FFD700);
+  static const Color goldGlow = Color(0x40FFD700);
+
+  static const Color glassBg = Color(0x0AFFFFFF);
+  static const Color glassBorder = Color(0x14FFFFFF);
+
+  // OT / NT Book Card Colors & Borders
+  static const Color otCardBg = Color(0x38B45309);
+  static const Color otCardBorder = Color(0x59F59E0B);
+
+  static const Color ntCardBg = Color(0x401E3A8A);
+  static const Color ntCardBorder = Color(0x5960A5FA);
+
+  // Glassmorphism Card Decoration
+  static BoxDecoration glassDecoration({
+    Color? bg,
+    Color? borderColor,
+    double borderRadius = 16,
+    bool isGoldGlow = false,
+  }) {
+    return BoxDecoration(
+      color: bg ?? glassBg,
+      borderRadius: BorderRadius.circular(borderRadius),
+      border: Border.all(
+        color: borderColor ?? (isGoldGlow ? goldSubtle : glassBorder),
+        width: 1,
+      ),
+      boxShadow: isGoldGlow
+          ? [
+              BoxShadow(
+                color: goldGlow.withValues(alpha: 0.15),
+                blurRadius: 16,
+                spreadRadius: 1,
+              )
+            ]
+          : null,
+    );
+  }
+}
+
 /// A color theme of the app (light/dark variants with a seed color).
 class AppThemeDef {
   final String id;

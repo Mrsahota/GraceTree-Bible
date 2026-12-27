@@ -4,10 +4,11 @@ import '../audio/audio_bible.dart';
 import '../data/bible_repository.dart';
 import '../data/content_repository.dart';
 import '../l10n/app_localizations.dart';
-import '../models/bible.dart';
 import '../state/app_settings.dart';
-import '../themes/app_theme.dart';
+import '../themes/ocean_glass_theme.dart';
+import '../widgets/glass_card.dart';
 import '../widgets/grace_tree_animation.dart';
+import '../widgets/ocean_glass_scaffold.dart';
 import '../widgets/tree_art.dart';
 import 'about_screen.dart';
 import 'audio_screen.dart';
@@ -36,12 +37,18 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<Map<AppLanguage, String>>? _dailyAll;
   Future<String?>? _continueText;
   AppLanguage? _loadedFor;
+  bool? _loadedTrilingual;
 
   AppSettings get settings => widget.settings;
 
   void _loadTexts(AppLanguage lang) {
-    if (_loadedFor == lang && _dailyText != null) return;
+    if (_loadedFor == lang &&
+        _loadedTrilingual == settings.trilingual &&
+        _dailyText != null) {
+      return;
+    }
     _loadedFor = lang;
+    _loadedTrilingual = settings.trilingual;
     final repo = BibleRepository.instance;
     final daily = ContentRepository.instance.dailyFor(DateTime.now());
     _dailyText = repo.verse(lang, daily.book, daily.chapter, daily.verse);
@@ -52,7 +59,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       return m;
     }();
-    final last = repo.book(settings.lastBook);
     _continueText = repo
         .chapter(lang, settings.lastBook, settings.lastChapter)
         .then((verses) => verses.isNotEmpty ? verses.first : null);
@@ -62,13 +68,28 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    settings.addListener(_onSettingsChanged);
     _loadTexts(settings.language);
+  }
+
+  @override
+  void dispose() {
+    settings.removeListener(_onSettingsChanged);
+    super.dispose();
+  }
+
+  void _onSettingsChanged() {
+    if (mounted) {
+      _loadTexts(settings.language);
+      setState(() {});
+    }
   }
 
   @override
   void didUpdateWidget(covariant HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.settings.language != settings.language) {
+    if (oldWidget.settings.language != settings.language ||
+        oldWidget.settings.trilingual != settings.trilingual) {
       _loadTexts(settings.language);
     }
   }
@@ -78,16 +99,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final loc = LocalizationScope.of(context);
     final lang = settings.language;
     _loadTexts(lang); // memoized; safe to call during build
-    final wp = wallpaperById(settings.wallpaperId);
     final daily = ContentRepository.instance.dailyFor(DateTime.now());
     final repo = BibleRepository.instance;
     final lastBook = repo.book(settings.lastBook);
 
-    return Scaffold(
-      body: WallpaperBackground(
-        wallpaper: wp,
-        child: SafeArea(
-          child: CustomScrollView(
+    return OceanGlassScaffold(
+      animationsEnabled: settings.animations,
+      isDark: settings.darkMode,
+      body: SafeArea(
+        child: CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
@@ -130,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             avatar: const Icon(Icons.language, size: 18),
                             label: Text(
                               settings.trilingual
-                                  ? loc.t('allLanguages')
+                                  ? 'All 3 languages (English + Hindi + Punjabi)'
                                   : lang.nativeName,
                               maxLines: 1,
                               softWrap: false,
@@ -227,14 +247,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: Theme.of(context).colorScheme.primary),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Text(loc.t3('dailyVerseOf'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(
-                                          fontWeight: FontWeight.bold)),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(loc.t3('dailyVerseOf'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                            fontWeight: FontWeight.bold)),
+                              ),
                             ),
                           ]),
                           const SizedBox(height: 8),
@@ -448,39 +471,59 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-      ),
     );
   }
 
   Widget _card(BuildContext context, {required Widget child}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      child: Card(child: child),
+      child: GlassCard(
+        animationsEnabled: settings.animations,
+        isDark: settings.darkMode,
+        borderRadius: 14,
+        padding: EdgeInsets.zero,
+        child: child,
+      ),
     );
   }
 
   Widget _menuItem(BuildContext context, IconData icon, String label,
       Widget Function() page) {
-    return Card(
+    final isDark = settings.darkMode;
+    return GlassCard(
+      animationsEnabled: settings.animations,
+      isDark: isDark,
+      borderRadius: 16,
+      padding: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
         onTap: () => Navigator.push(
             context, MaterialPageRoute(builder: (_) => page())),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 34,
-                color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Text(label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11)),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon,
+                  size: 32,
+                  color: isDark
+                      ? OceanGlassTheme.darkPrimaryAccent
+                      : OceanGlassTheme.lightPrimaryAccent),
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isDark
+                            ? OceanGlassTheme.darkPrimaryText
+                            : OceanGlassTheme.lightPrimaryText)),
+              ),
+            ],
+          ),
         ),
       ),
     );

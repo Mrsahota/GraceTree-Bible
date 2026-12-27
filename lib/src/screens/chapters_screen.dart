@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/bible_repository.dart';
 import '../data/content_repository.dart';
 import '../l10n/app_localizations.dart';
-import '../models/bible.dart';
 import '../state/app_settings.dart';
 import '../widgets/bible_location_picker.dart';
 import 'reader_screen.dart';

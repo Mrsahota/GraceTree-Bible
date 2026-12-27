@@ -7,10 +7,9 @@ import 'src/audio/audio_bible.dart';
 import 'src/data/bible_repository.dart';
 import 'src/data/content_repository.dart';
 import 'src/l10n/app_localizations.dart';
-import 'src/screens/home_screen.dart';
 import 'src/screens/splash_screen.dart';
 import 'src/state/app_settings.dart';
-import 'src/themes/app_theme.dart';
+import 'src/themes/ocean_glass_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -104,11 +103,12 @@ class _GraceTreeBootstrapState extends State<GraceTreeBootstrap> {
       title: 'Grace Tree Bible',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFD5A638),
+          seedColor: OceanGlassTheme.darkPrimaryAccent,
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: const Color(0xFF0B2E1A),
+        scaffoldBackgroundColor: OceanGlassTheme.darkBgStart,
       ),
       home: _StartupLoadingScreen(error: _loadError, onRetry: _loadApp),
     );
@@ -224,10 +224,19 @@ class GraceTreeApp extends StatelessWidget {
           child: MaterialApp(
             title: 'Grace Tree Bible',
             debugShowCheckedModeBanner: false,
-            theme: buildTheme(themeById(settings.themeId),
-                brightnessOverride: settings.darkMode
-                    ? Brightness.dark
-                    : Brightness.light),
+            theme: ThemeData(
+              useMaterial3: true,
+              brightness: settings.darkMode ? Brightness.dark : Brightness.light,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: settings.darkMode
+                    ? OceanGlassTheme.darkPrimaryAccent
+                    : OceanGlassTheme.lightPrimaryAccent,
+                brightness: settings.darkMode ? Brightness.dark : Brightness.light,
+              ),
+              scaffoldBackgroundColor: settings.darkMode
+                  ? OceanGlassTheme.darkBgStart
+                  : OceanGlassTheme.lightBgStart,
+            ),
             home: SplashScreen(
               settings: settings,
               preloadedVideoController: startupVideoController,

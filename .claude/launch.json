@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "grace-tree-web",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": ["run", "-d", "chrome", "--web-port=53931", "--no-pub"],
+      "port": 53931
+    }
+    {
+      "name": "grace-tree-web-release",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": ["run", "-d", "chrome", "--release", "--web-port=53932", "--no-pub"],
+      "port": 53932
+    }
+  ]
+}
